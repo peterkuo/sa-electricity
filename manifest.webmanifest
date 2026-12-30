@@ -1,7 +1,8 @@
 {
   "name": "sa-electricity",
   "short_name": "sa-electricity",
-  "lang": "en",
+  "lang": "ar",
+  "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

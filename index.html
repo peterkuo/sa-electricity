@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl" data-region="SA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="sa-electricity — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="حاسبة فاتورة الكهرباء السعودية (SEC 2026): شرائح 18 و30 هللة النسبية (6,000 ك.و.س/30 يوم)، رسوم العداد حسب القاطع وضريبة 15% بدون إنترنت | Saudi SEC Residential Electricity Bill Calculator.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="sa-electricity">
-  <meta property="og:description" content="sa-electricity — a simple offline counter for phones, tablets and desktops.">
-  <title>sa-electricity</title>
+  <meta property="og:title" content="حاسبة فاتورة الكهرباء السعودية (SEC 2026)">
+  <meta property="og:description" content="احسب فاتورة كهرباء السعودية السكنية (18/30 هللة، التناسب لـ 30 يوم، رسوم القاطع بالأمبير وضريبة 15% ZATCA) محليًا 100%.">
+  <title>حاسبة فاتورة الكهرباء السعودية (SEC)</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,59 +27,259 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">sa-electricity</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main data-region="SA">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l9.5-12H13L13 2Z"/></svg>
+          <strong id="appTitle" data-text="appTitle">حاسبة فاتورة الكهرباء السعودية (SEC)</strong>
+          <span class="region-pill" data-text="regionBadge">السعودية · SEC 2026</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="langToggleBtn" type="button" class="icon-btn lang-btn" data-text="langSwitchLabel" aria-label="تبديل لغة الواجهة إلى الإنجليزية">EN</button>
+        <button id="undoStepBtn" type="button" class="icon-btn" aria-label="التراجع عن الخطوة السابقة" disabled>↶</button>
+        <button id="redoStepBtn" type="button" class="icon-btn" aria-label="إعادة الخطوة التالية" disabled>↷</button>
+        <button id="help" type="button" class="icon-btn" aria-label="المساعدة والإعدادات" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReview" class="law-banner" role="status" hidden>
+      <span data-text="lawReviewText">تم بلوغ تاريخ المراجعة السنوية لتعرفة الكهرباء السكنية في السعودية (2027-01-01). يرجى التحقق من أحدث شرائح شركة الكهرباء السعودية (se.com.sa) وهيئة تنظيم الكهرباء (sera.gov.sa).</span>
+    </div>
+
+    <div id="storageBanner" class="storage-banner" role="status" hidden>
+      <span data-text="storageRecoveryMsg">الإعدادات المحفوظة بصيغة غير مقروءة أو أحدث. يتم التشغيل بالقيم الافتراضية الآمنة.</span>
+      <button id="recoverStorageBtn" type="button" class="btn-ghost" data-text="storageRecoverBtn">إعادة ضبط البيانات</button>
+    </div>
+
+    <div id="errorBanner" class="storage-banner" role="alert" hidden>
+      <span data-text="errorRecovery">حدث خطأ غير متوقع. أعد ضبط المدخلات أو أعد تحميل الصفحة.</span>
+      <button id="errorReset" type="button" class="btn-ghost" data-text="reset">إعادة ضبط</button>
+    </div>
+
+    <div class="workbench-grid">
+      <div class="results-col">
+        <section class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <span class="label" data-text="heroLabel">إجمالي فاتورة الكهرباء التقديرية (شامل ضريبة 15%)</span>
+            <span id="statusPill" class="status-pill" data-status="ok">الشريحة 1 · 18 هللة/ك.و.س</span>
+          </div>
+
+          <div class="hero-metric">
+            <output id="totalBillOut" dir="ltr">SAR 886.65</output>
+            <span id="cycleSuffixOut" class="cycle-suffix">/ 30 يوم</span>
+            <span id="annualProjectedOut" class="sub-metric num">SAR 10,639.80 سنويًا · SAR 29.56/يوم</span>
+          </div>
+
+          <div class="compare-bars" aria-hidden="true">
+            <div class="bar-row">
+              <span class="bar-label" data-text="barTier1Label">الشريحة 1 (18 هللة)</span>
+              <div class="bar-track"><span id="barTier1Fill" class="bar-fill bar-t1" style="width:100%"></span></div>
+              <strong id="barTier1Val" class="bar-val num accent-text" dir="ltr">SAR 756.00</strong>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label" data-text="barTier2Label">الشريحة 2 (30 هللة)</span>
+              <div class="bar-track"><span id="barTier2Fill" class="bar-fill bar-t2" style="width:0%"></span></div>
+              <strong id="barTier2Val" class="bar-val num" dir="ltr">SAR 0.00</strong>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label" data-text="barMeterLabel">رسوم العداد (نسبي)</span>
+              <div class="bar-track"><span id="barMeterFill" class="bar-fill bar-meter" style="width:4%"></span></div>
+              <strong id="barMeterVal" class="bar-val num" dir="ltr">SAR 15.00</strong>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label" data-text="barVatLabel">ضريبة القيمة (15%)</span>
+              <div class="bar-track"><span id="barVatFill" class="bar-fill bar-vat" style="width:15.3%"></span></div>
+              <strong id="barVatVal" class="bar-val num" dir="ltr">SAR 115.65</strong>
+            </div>
+          </div>
+
+          <div class="hero-foot-grid">
+            <div class="foot-cell">
+              <span class="muted" data-text="kpiHeadroomLabel">المتبقي قبل شريحة 30 هللة</span>
+              <strong id="headroomOut" class="num">1,800 ك.و.س</strong>
+              <small id="headroomSub" class="cell-sub num">حد الشريحة 1 لدورة 30 يوم: 6,000 ك.و.س</small>
+            </div>
+            <div class="foot-cell">
+              <span class="muted" data-text="kpiAcImpactLabel">أثر التكييف الصيفي (+1,000 ك.و.س)</span>
+              <strong id="acImpactOut" class="num" dir="ltr">+SAR 207.00</strong>
+              <small id="acImpactSub" class="cell-sub" data-text="kpiAcImpactSubFmt">شامل ضريبة 15% (حساب تدريجي دقيق)</small>
+            </div>
+            <div class="foot-cell">
+              <span class="muted" data-text="kpiPreVatLabel">قبل الضريبة + ضريبة 15%</span>
+              <strong id="preVatOut" class="num" dir="ltr">SAR 771.00 + SAR 115.65</strong>
+              <small id="preVatSub" class="cell-sub num">الطاقة SAR 756.00 + العداد SAR 15.00</small>
+            </div>
+            <div class="foot-cell">
+              <span class="muted" data-text="kpiEffRateLabel">متوسط التكلفة الفعلية</span>
+              <strong id="effRateOut" class="num">21.1 هللة/ك.و.س</strong>
+              <small id="effRateSub" class="cell-sub" data-text="kpiEffRateSubFmt">شامل رسوم العداد وضريبة 15%</small>
+            </div>
+          </div>
+
+          <p id="insightBanner" class="insight-banner"></p>
+        </section>
+
+        <section class="card actions-card">
+          <p class="statutory-bar" data-text="formulaRuleBar">حساب دقيق بالهللات (BigInt HALF_UP) · شرائح SEC 2026 النسبية · رسوم القاطع · ضريبة 15% ZATCA</p>
+          <div class="trace-meta" dir="ltr">
+            <span data-text="traceLabel">مجموعة القواعد:</span>
+            <code id="traceRuleVal">sa-sec-res-2026 · 2026-12-30</code>
+          </div>
+
+          <button id="shareIncludeScenarioBtn" type="button" class="privacy-optin-btn" aria-pressed="false">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-text="shareIncludeScenarioLabel">تضمين استهلاكي ورابط # عند المشاركة</span>
+          </button>
+
+          <div class="action-row">
+            <button id="shareBtn" type="button" class="btn-primary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+              <span data-text="shareResultBtn">مشاركة</span>
+            </button>
+            <button id="copySummary" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummary">نسخ</span>
+            </button>
+            <button id="exportCsvBtn" type="button" class="btn-ghost" data-text="exportCsvBtn">CSV</button>
+            <button id="printBtn" type="button" class="btn-ghost" data-text="printBtn">طباعة</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">إعادة ضبط</button>
+          </div>
+
+          <div id="copyFallbackBox" class="copy-fallback" hidden>
+            <div class="copy-fallback-head">
+              <label for="copyFallbackArea" data-text="copyManualHint">حدد وانسخ تقدير فاتورة الكهرباء:</label>
+              <button id="closeCopyFallbackBtn" type="button" class="btn-ghost" data-text="close">إغلاق</button>
+            </div>
+            <textarea id="copyFallbackArea" rows="4" readonly></textarea>
+          </div>
+
+          <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        </section>
+      </div>
+
+      <div class="controls-col">
+        <section class="card controls-card">
+          <div class="field">
+            <span class="label" data-text="presetLabel">سيناريوهات منزلية سريعة في السعودية</span>
+            <div class="preset-grid" role="group">
+              <button id="presetAptWinterBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetAptWinter">شقة شتاء · 1,800</button>
+              <button id="presetFamilySpringBtn" type="button" class="preset-btn" aria-pressed="true" data-text="presetFamilySpring">عائلة ربيع · 4,200</button>
+              <button id="presetSummerAcBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetSummerAc">تكييف صيف · 6,500</button>
+              <button id="presetVillaPeakBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetVillaPeak">فيلا ذروة · 9,500</button>
+            </div>
+          </div>
+
+          <div class="num-grid">
+            <div class="field">
+              <label for="consumptionKwhInput" class="label" data-text="consumptionKwhLabel">استهلاك الكهرباء (ك.و.س)</label>
+              <div class="stepper" dir="ltr">
+                <button id="kwhDown" type="button" aria-label="-500 kWh">−500</button>
+                <input size="1" id="consumptionKwhInput" class="ck-ltr-field" type="text" inputmode="numeric" autocomplete="off" data-min="0" data-max="50000" value="4200" dir="ltr">
+                <button id="kwhUp" type="button" aria-label="+500 kWh">+500</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="billingDaysInput" class="label" data-text="billingDaysLabel">أيام دورة الفاتورة (25–35 يوم)</label>
+              <div class="stepper" dir="ltr">
+                <button id="daysDown" type="button" aria-label="-1 day">−1</button>
+                <input size="1" id="billingDaysInput" class="ck-ltr-field" type="text" inputmode="numeric" autocomplete="off" data-min="25" data-max="35" value="30" dir="ltr">
+                <button id="daysUp" type="button" aria-label="+1 day">+1</button>
+              </div>
+            </div>
+          </div>
+
+          <p id="proRataHintOut" class="prorata-hint num">تُحتسب الشريحة 1 نسبيًا: 200 ك.و.س × 30 يوم = 6,000 ك.و.س · رسوم العداد = SAR 15.00 × 30/30</p>
+
+          <div class="breaker-box">
+            <span class="label" data-text="breakerLabel">سعة القاطع الرئيسي (أمبير) — رسوم العداد قبل الضريبة</span>
+            <div class="breaker-grid" role="group">
+              <button type="button" class="seg-btn" data-breaker-capacity="lt100" aria-pressed="false" data-text="breakerLt100Btn">أقل من 100A · 10 ر.س</button>
+              <button type="button" class="seg-btn" data-breaker-capacity="a100" aria-pressed="true" data-text="breakerA100Btn">100–199A · 15 ر.س</button>
+              <button type="button" class="seg-btn" data-breaker-capacity="a200" aria-pressed="false" data-text="breakerA200Btn">200–299A · 21 ر.س</button>
+              <button type="button" class="seg-btn" data-breaker-capacity="a300" aria-pressed="false" data-text="breakerA300Btn">300–399A · 22 ر.س</button>
+              <button type="button" class="seg-btn" data-breaker-capacity="a400" aria-pressed="false" data-text="breakerA400Btn">400A · 25 ر.س</button>
+              <button type="button" class="seg-btn" data-breaker-capacity="gt400" aria-pressed="false" data-text="breakerGt400Btn">أكثر من 400A · 30 ر.س</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <h2 id="guide" data-text="help">المساعدة والإعدادات</h2>
+      <button id="close" aria-label="إغلاق">×</button>
     </form>
+
     <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+      <label for="language" data-text="language">اللغة</label>
+      <select id="language" aria-label="اللغة"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <button id="share" type="button" class="share-top-btn">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+      <span data-text="share">مشاركة رابط التطبيق</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">تعرفة الكهرباء السكنية الرسمية (SEC / SERA 2026) ومعادلة التناسب</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="scopeHeading">نطاق الحساب والاستثناءات</h3>
+      <p data-text="scopeBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="disclaimerHeading">إخلاء المسؤولية والخصوصية المحلية</h3>
+      <p data-text="disclaimerBody"></p>
+    </section>
+
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <button id="update" type="button" data-text="checkUpdate" hidden>التحقق من التحديثات والتثبيت</button>
     <p data-text="browserUpdates"></p>
     <span id="updateStatus" role="status"></span>
     <a id="offline" href="./offline.html" download="sa-electricity.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      <span data-text="download">تنزيل نسخة HTML تعمل بدون إنترنت</span> <small dir="ltr">Ctrl+S · ⌘S</small>
     </a>
     <p data-text="downloadHelp"></p>
     <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <summary data-text="pastTitle">سجل الإصدارات</summary>
+      <div class="current-version"><span data-text="pastCurrent">الإصدار الحالي</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
       <p data-text="pastHint"></p>
       <p id="versionNotice" role="status" hidden></p>
       <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>عرض جميع الإصدارات</button>
     </details>
     <h3>iPhone / iPad</h3>
     <p data-text="installApple"></p>
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sa-electricity&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">المزيد من تطبيقات TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sa-electricity&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">الإبلاغ عن مشكلة أو اقتراح</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">تراجع</button>
+  </div>
 </body>
 </html>

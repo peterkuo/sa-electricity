@@ -9,7 +9,23 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 import { loadProfile } from './test-profile.mjs';
 
-const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const require = createRequire(import.meta.url);
+const { messages, matchLanguage, detectLanguage } = require('../locales.js');
+const {
+  LAW_META,
+  isLawReviewDue,
+  DEFAULT_STATE,
+  PRESET_SCENARIOS,
+  DERIVED_OUTPUT_IDS,
+  normalizeArabicNumericString,
+  parseStrictQuantityInt,
+  fmtSarHalalas,
+  isolateLtr,
+  formatMoneyBidi,
+  encodeScenarioHash,
+  parseScenarioHash,
+  computeSecBill
+} = require('../app.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('R219 test scope is versioned, linked and distinguishes draft from verified coverage', t => {
@@ -19,25 +35,121 @@ test('R219 test scope is versioned, linked and distinguishes draft from verified
   if (plan.status !== 'planned') t.diagnostic('R219 scope pending. Structural verification only. Run test-profile.mjs --require-confirmed before delivery.');
 });
 
-test('manual update instructions require a visible update control', () => {
+test('manual update instructions require a visible update control and SA RTL data-region', () => {
   const page = read('index.html');
+  assert.match(page, /<html\b[^>]*\blang="ar"[^>]*\bdir="rtl"[^>]*\bdata-region="SA"/);
   assert.match(page, /id="update"[^>]*hidden[^>]*>[^<]*<\/button>\s*<p data-text="browserUpdates"/);
   assert.match(read('style.css'), /#update\[hidden\]\s*\{\s*display:\s*none/);
   assert.match(page, /id="offline"[\s\S]*?<\/a>\s*<p data-text="downloadHelp"/);
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A) class SA region UI: ar (primary RTL) + en (LTR) locales, complete labels, safe fallback to ar', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['ar', 'en']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.ar)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(matchLanguage('ar-SA'), 'ar');
+  assert.equal(matchLanguage('en-US'), 'en');
+  assert.equal(detectLanguage(['ar-SA']), 'ar');
+  assert.equal(detectLanguage(['en-GB']), 'en');
+  assert.equal(detectLanguage(['zh-TW']), 'ar');
+  assert.equal(detectLanguage([], 'ar-SA'), 'ar');
+  assert.equal(detectLanguage([], 'de-DE'), 'ar');
+});
+
+test('Saudi SEC 2026 residential tariff, 30-day pro-rata scaling, breaker meter fees, 15% VAT & R266 guardrails', () => {
+  assert.equal(LAW_META.region, 'SA');
+  assert.equal(LAW_META.jurisdiction, 'SA-National');
+  assert.equal(LAW_META.timeZone, 'Asia/Riyadh');
+  assert.equal(LAW_META.reviewDue, '2027-01-01');
+  assert.equal(isLawReviewDue(new Date('2026-12-30T12:00:00Z')), false);
+  assert.equal(isLawReviewDue(new Date('2027-01-01T12:00:00Z')), true);
+
+  // Default Family Spring: 4,200 kWh, 30d, 100-199A (SAR 15)
+  const def = computeSecBill({});
+  assert.equal(def.ok, true);
+  assert.equal(def.tier1CapKwh, 6000);
+  assert.equal(def.tier1Kwh, 4200);
+  assert.equal(def.tier2Kwh, 0);
+  assert.equal(def.headroomKwh, 1800);
+  assert.equal(def.energyChargeHalalas, 75600);
+  assert.equal(def.meterFeeHalalas, 1500);
+  assert.equal(def.subtotalExclVatHalalas, 77100);
+  assert.equal(def.vat15PctHalalas, 11565);
+  assert.equal(def.totalBillHalalas, 88665);
+  assert.equal(def.plus1000AcImpactWithVatHalalas, 20700);
+
+  // 30-day 6,000 -> 6,001 cliff (non-retroactive)
+  const at6k = computeSecBill({ consumptionKwh: '6000', billingDays: '30', breakerCapacity: 'a100' });
+  const over6k = computeSecBill({ consumptionKwh: '6001', billingDays: '30', breakerCapacity: 'a100' });
+  assert.equal(at6k.energyChargeHalalas, 108000);
+  assert.equal(over6k.energyChargeHalalas, 108030);
+  assert.equal(over6k.inTier2, true);
+
+  // Pro-rata 28d (cap 5,600) & 33d (cap 6,600)
+  const d28 = computeSecBill({ consumptionKwh: '5800', billingDays: '28', breakerCapacity: 'lt100' });
+  assert.equal(d28.tier1CapKwh, 5600);
+  assert.equal(d28.tier2Kwh, 200);
+  assert.equal(d28.meterFeeHalalas, 933);
+  assert.equal(d28.totalBillHalalas, 123893);
+
+  const d33 = computeSecBill({ consumptionKwh: '6400', billingDays: '33', breakerCapacity: 'a100' });
+  assert.equal(d33.tier1CapKwh, 6600);
+  assert.equal(d33.inTier2, false);
+  assert.equal(d33.headroomKwh, 200);
+  assert.equal(d33.meterFeeHalalas, 1650);
+  assert.equal(d33.plus1000AcImpactWithVatHalalas, 31740);
+
+  // Zero kWh edge case
+  const zero = computeSecBill({ consumptionKwh: '0', billingDays: '30', breakerCapacity: 'a100' });
+  assert.equal(zero.ok, true);
+  assert.equal(zero.totalBillHalalas, 1725);
+  assert.equal(zero.effectiveRateTenthsHalala, 0);
+
+  // Arabic-Indic digit normalization & strict grouping rejection
+  assert.equal(normalizeArabicNumericString('٤٢٠٠'), '4200');
+  assert.equal(parseStrictQuantityInt('٤٢٠٠', { min: 0, max: 50000 }).value, 4200);
+  assert.equal(parseStrictQuantityInt('4,200', { min: 0, max: 50000 }).ok, false);
+  assert.equal(parseStrictQuantityInt('4200.5', { min: 0, max: 50000 }).ok, false);
+
+  // RTL/Bidi isolation helpers
+  assert.equal(isolateLtr('SAR 886.65', 'ar'), '\u2066SAR 886.65\u2069');
+  assert.equal(formatMoneyBidi(20700, 'ar', { signed: true }), '\u2066+SAR 207.00\u2069');
+  assert.equal(fmtSarHalalas(88665), 'SAR 886.65');
+
+  // Hash round-trip
+  const hash = encodeScenarioHash(PRESET_SCENARIOS.summerAc);
+  assert.deepEqual(parseScenarioHash(hash), { consumptionKwh: 6500, billingDays: 30, breakerCapacity: 'a200' });
+
+  // R266 guardrail: DERIVED_OUTPUT_IDS includes traceRuleVal and all sub-metrics
+  assert.ok(DERIVED_OUTPUT_IDS.includes('traceRuleVal'));
+  assert.ok(DERIVED_OUTPUT_IDS.includes('proRataHintOut'));
+  assert.ok(DERIVED_OUTPUT_IDS.includes('totalBillOut'));
+
+  // P1-02 regression: strict API validation (zero silent fallback on invalid numbers/enums)
+  for (const bad of [
+    { consumptionKwh: -1 },
+    { consumptionKwh: 50001 },
+    { consumptionKwh: 1.5 },
+    { billingDays: 24 },
+    { breakerCapacity: 'invalid' }
+  ]) {
+    const r = computeSecBill(bad);
+    assert.equal(r.ok, false, 'Expected rejection for ' + JSON.stringify(bad));
+    assert.equal(r.actionsAllowed, false, 'Expected actionsAllowed=false for ' + JSON.stringify(bad));
+  }
+
+  // P2-01 regression: exact counterfactual VAT-inclusive bill difference for 5,999 -> 6,999 kWh (SAR 344.87)
+  const at5999 = computeSecBill({ consumptionKwh: 5999, billingDays: 30, breakerCapacity: 'a100' });
+  const at6999 = computeSecBill({ consumptionKwh: 6999, billingDays: 30, breakerCapacity: 'a100' });
+  assert.equal(at5999.ok, true);
+  assert.equal(at5999.totalBillHalalas, 125904);
+  assert.equal(at6999.totalBillHalalas, 160391);
+  assert.equal(at5999.plus1000AcImpactWithVatHalalas, 34487);
+  assert.equal(at5999.plus1000AcImpactWithVatHalalas, at6999.totalBillHalalas - at5999.totalBillHalalas);
 });
 
 test('one portable file with same version and full license', () => {
@@ -115,9 +227,10 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
+  assert.equal(messages.ar.checkUpdate, 'التحقق من التحديثات والتثبيت');
+  assert.equal(messages.en.checkUpdate, 'Check for updates and install');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
+  assert.match(messages.en.fixedVersion, /fixed offline HTML/i);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -207,12 +320,9 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names (all 18 languages)', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
+  assert.equal(Object.keys(names).length, 18);
   validateDirectoryNames(names);
 });
 

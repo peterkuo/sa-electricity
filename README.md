@@ -1,45 +1,28 @@
-# sa-electricity
+# حاسبة فاتورة الكهرباء السعودية (SEC) · Saudi SEC Electricity Bill Calculator (`sa-electricity`)
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+حاسبة محلية مجانية تعمل 100% دون إنترنت لتقدير فاتورة الكهرباء السكنية في المملكة العربية السعودية وفق تعرفة شركة الكهرباء السعودية (SEC) وهيئة تنظيم الكهرباء (SERA) لعام 2026 وضريبة القيمة المضافة 15% (ZATCA).
 
-## Page views
+A 100% offline, local-only Saudi Arabia residential electricity bill estimator built on exact `BigInt` integer Halala arithmetic (`HALF_UP`), with Arabic-primary RTL (`dir="rtl"`) and English LTR (`dir="ltr"`) bilingual UI.
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/sa-electricity/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+## Key Features
+- **2026 SEC Residential Progressive Slabs (30-Day Pro-Rata)**:
+  - Tier 1 (`≤ 6,000 kWh / 30d`, pro-rated `200 × D kWh` for standard/customer-initiated `25–35` day cycles): **18 Halalas/kWh** (`SAR 0.18/kWh`)
+  - Tier 2 (`> 6,000 kWh / 30d`): **30 Halalas/kWh** (`SAR 0.30/kWh`, marginal only — never retroactive)
+  - Dynamic **SERA Electricity Service Guide §36-2-2 (p. 44)** notice whenever `billingDays < 30` (provider-caused short cycles retain the full `6,000 kWh` Tier 1 slab).
+- **Main Circuit Breaker Meter Fixed Fee (SERA Guide Appendix 2 Table 3, excl. 15% VAT, pro-rated `D / 30`)**:
+  - `20–<100A`: SAR 10/mo · `100–<200A`: SAR 15/mo · `200–<300A`: SAR 21/mo · `300–<400A`: SAR 22/mo · `=400A`: SAR 25/mo · `>400A`: SAR 30/mo.
+- **15% ZATCA VAT**: Applied to `(Energy Charge + Meter Service Fee)`.
+- **Summer AC (+1,000 kWh) Counterfactual Impact**: Exact difference between full VAT-inclusive bills (`totalBill(kwh + 1,000) − totalBill(kwh)`).
+- **Privacy-First & Offline-Ready**: Default-deny Share (`privacy.share: "none"`), UTF-8 BOM CSV export, single-page A4 print layout, and standalone `offline.html` download.
 
-## Updates and offline use
+## Official Sources
+- SEC Residential Tariff: https://www.se.com.sa/Ourservices/ColumnC/Bills-and-Consumption/ConsumptionTariffs/CT1
+- SEC 2027 Tariff Announcement (tracked via `reviewDue: 2027-01-01`): https://www.se.com.sa/ar-SA/News/CorporateNews/CorporateNews55/
+- SERA Electricity Service Guide (`§36-2-2` p. 44 & Appendix 2 Table 3 p. 79)
+- ZATCA 15% VAT: https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx
 
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
-
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
-
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
-
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
-
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
-
-## Development
-
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
-
-```sh
-node tools/prepare-preview.mjs
-node --test tools/verify.mjs
+## Local Development & Verification
+```bash
 node tools/preview.mjs
+node --test tools/verify.mjs
 ```
-
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
-
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
-
-## Author and license
-
-I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
-
-[MIT License](LICENSE) · [Handoff](docs/HANDOFF.md)

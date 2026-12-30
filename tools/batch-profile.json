@@ -1,0 +1,63 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.0.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "SA-SEC-AMOUNT-001: Exact integer kWh (0..50000), strictly rejecting grouping commas (4,200), decimals (4200.5), and negatives (-100)",
+      "regional": true
+    },
+    "consumptionKwhField": {
+      "kind": "field",
+      "basis": "SA-SEC-FIELD-KWH-001: Invalid, negative, fractional, grouped, or >50,000 kWh retracts totalBillHalalas and recovers cleanly",
+      "regional": true
+    },
+    "billingDaysField": {
+      "kind": "field",
+      "basis": "SA-SEC-FIELD-DAYS-001: Billing days outside 25..35 retracts tier1CapKwh and recovers cleanly",
+      "regional": true
+    },
+    "sec30DayCliff6000": {
+      "kind": "boundary",
+      "basis": "SA-SEC-BOUNDARY-6000: SEC 30-day residential tariff transitions from Tier 1 (18 halalas/kWh) to Tier 2 (30 halalas/kWh) above 6,000 kWh",
+      "regional": true
+    },
+    "sec28DayProRataCliff5600": {
+      "kind": "boundary",
+      "basis": "SA-SEC-BOUNDARY-28D-5600: SEC 28-day pro-rata Tier 1 cap scales to 5,600 kWh (200 * 28)",
+      "regional": true
+    },
+    "sec33DayProRataCliff6600": {
+      "kind": "boundary",
+      "basis": "SA-SEC-BOUNDARY-33D-6600: SEC 33-day pro-rata Tier 1 cap scales to 6,600 kWh (200 * 33)",
+      "regional": true
+    },
+    "secBillingDaysProRataCap": {
+      "kind": "boundary",
+      "basis": "SA-SEC-BOUNDARY-DAYS: Tier 1 cap scales by 200 kWh per billing day (29d=5,800, 30d=6,000, 31d=6,200)",
+      "regional": true
+    },
+    "secBreakerMeterStep": {
+      "kind": "boundary",
+      "basis": "SA-SEC-BOUNDARY-BREAKER: Monthly meter fixed fee steps by main breaker Ampere tier (<100A=10 SAR, 100-199A=15 SAR, 200-299A=21 SAR)",
+      "regional": true
+    }
+  }
+}
