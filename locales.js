@@ -135,7 +135,7 @@ const messages = {
     "pastUnavailable": "سجل الإصدارات غير متاح دون اتصال.",
     "installApple": "في Safari اضغط زر المشاركة ثم اختر «إضافة إلى الشاشة الرئيسية».",
     "installAndroid": "في Chrome اضغط القائمة ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
-    "author": "تطوير TaiOne — أداة محلية مجانية مفتوحة المصدر (MIT).",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
     "moreApps": "المزيد من تطبيقات TaiOne ↗",
     "feedback": "الإبلاغ عن مشكلة أو اقتراح"
   },
@@ -272,7 +272,7 @@ const messages = {
     "pastUnavailable": "Version history is unavailable offline.",
     "installApple": "In Safari, tap Share and choose Add to Home Screen.",
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install app or Add to Home screen.",
-    "author": "Built by TaiOne — free, local-only, open-source (MIT).",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "moreApps": "More apps by TaiOne ↗",
     "feedback": "Report issue / suggestion / wish"
   }
