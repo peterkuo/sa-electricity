@@ -2,34 +2,35 @@
 
 ## 施工前查核與適用條件
 
-- **查核日期與版本**：`2026-12-30`｜`v001 · Beta`（M02 Energy Bill 第 28 款壓軸首發，`(A)` 類 `data-region="SA"`，`SA-National` 沙烏地阿拉伯全國住宅電費，雙語 `["ar", "en"]` 預設阿拉伯語 RTL ＋ 英語 LTR）。
-- **核心任務與設備適用矩陣**：已確認並連結於 [../tools/test-profile.json](../tools/test-profile.json)（`status: "confirmed"`, `checkedVersion: "v001"`）。
+- **查核日期與版本**：`2027-01-01`｜`v004 · Beta`（MAINT-0101 Inbox #645 跨年法規修繕完成，`(A)` 類 `data-region="SA"`，`SA-National` 沙烏地阿拉伯全國住宅電費，雙語 `["ar", "en"]` 預設阿拉伯語 RTL ＋ 英語 LTR）。
+- **核心任務與設備適用矩陣**：已確認並連結於 [../tools/test-profile.json](../tools/test-profile.json)（`status: "confirmed"`）。
+- **R274 法規規格（`docs/LAW-SPEC.md`）**：
+  - 狀態：`R0-VERIFIED`（Checked At: `2027-01-01`；`check-law-spec.mjs --require-r0-verified` 通過，0 error / 0 warn）。
+  - **2027 生效新規（`sa-sec-res-2027`，`2027-01-01` – `2027-12-31`，`reviewDue: "2028-01-01"`）**：
+    - 一次法源：沙烏地官方公報 *Umm Al-Qura*（`https://www.uqn.gov.sa/decisions-and-regulations/rules-and-regulations/4002698`，SERA 理事會決議第 `5/71/2026` 號，`2026-12-25` 刊登、`2027-01-01` 生效）、SEC / Saudi Energy 住宅電價表（`https://www.se.com.sa/en/Ourservices/ColumnC/Bills-and-Consumption/ConsumptionTariffs/CT1`、`CorporateNews55`）與 ZATCA 15% VAT。
+    - 住宅累進電價（每 30 天基準，按日 `200 × D kWh` 比例縮放）：第一段 `≤ 6,000 kWh` **21 哈拉拉/kWh**（原 18）；第二段 `> 6,000 kWh` **33 哈拉拉/kWh**（原 30，邊際累進不溯及）。
+    - **固定月費（التعريفة الثابتة / Fixed Monthly Tariff，取代舊電表讀表維護費，未稅，非 30 天按 `D / 30` 比例分攤）**：`20–<100A` **SAR 70**、`100–<200A` **SAR 80**、`200–<300A` **SAR 90**、`≥300A`（含 `300–<400A`、`400A`、`>400A`）統一 **SAR 100**。
+    - 15% ZATCA VAT 計徵於 `(電費 + 固定月費)`。
+  - **保留 2026 歷史規則（`sa-sec-res-2026`，`2026-01-01` – `2026-12-31`）**：
+    - 介面提供「2027（現行 21/33 哈拉拉）」與「2026（歷史 18/30 哈拉拉 ＋ 舊電表費 SAR 10–30）」即時切換，便於核對 2026 年帳單或跨年帳單（2026-12-31 前後按日分段計費）。
+    - 修正原 `LAW-SPEC.md` §5 兩項實作／出處瑕疵：（1）2026 舊電表費出處由 `Appendix 2 Table 3` 修正為 `Appendix 5 Table 3`；（2）修正 `calc.js` 對 `< 2026-01-01` 窗外日期靜默回退至 2026 的瑕疵，現正確回傳 `notApplicable`（`ok: false, actionsAllowed: false`）。
 - **R254 / `calculator-kit` 單一真相來源**：
-  - 描述檔：`tools/calculator-kit/descriptor.json`（`A+F` 級距＋單位計價母版，`LAW_META` 指向 `https://www.se.com.sa/Ourservices/ColumnC/Bills-and-Consumption/ConsumptionTariffs/CT1`，並收錄 SEC 2027 調價公告 `https://www.se.com.sa/ar-SA/News/CorporateNews/CorporateNews55/`、SERA Electricity Service Guide §36-2-2 p. 44 與 Appendix 2 Table 3 p. 79、ZATCA 15% VAT `https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx`；`reviewDue: "2027-01-01"`，`timeZone: "Asia/Riyadh"`，ISO 4217 `SAR`）
-  - 獨立算例與探針：`tools/oracles/index.json`（**17 組獨立 Oracles** 涵蓋 4 組沙烏地家庭預設、30 天 6,000/6,001 kWh 邊界、25/28/31/33/35 天按日比例門檻與電表費、6 檔主斷路器安培費 `10/15/21/22/25/30 SAR/mo`、`5,999 → 6,999 kWh` 精確反事實含稅帳單差額 `SAR 344.87`（零 1-halala 捨入漂移）、15% ZATCA VAT 與 `0 kWh` 空屋除零防護 ＋ **8 組 R230 批次回歸探針**）。
-- **不適用／明確排除範圍與帳單模型近似說明**：本工具僅試算 2026 年沙烏地阿拉伯電力公司（SEC / SERA）標準／客戶發起計費週期之住宅電費。依 SERA Electricity Service Guide §36-2-2（p. 44），若未滿 30 天之短週期係由電力公司所致，用戶保留完整 6,000 kWh 第一段額度（`billingDays < 30` 時介面主動顯示阿／英雙語提醒）；月電表費按 `D / 30` 按日分攤與總小計單步 15% VAT 捨入為標準帳單模型近似。不含商業、政府、工業、農業、慈善或私立教育／醫療電價、公民帳戶補助折抵與 2027 年以後修訂電價。
+  - 描述檔：`tools/calculator-kit/descriptor.json`（`revision: "2.0.0"`，雙規則集 `sa-sec-res-2026` + `sa-sec-res-2027`）。
+  - 獨立算例與探針：`tools/oracles/index.json`（**25 組獨立 Oracles**：17 組 2026 歷史回歸 + 8 組 2027 獨立手算算例 ＋ **9 組 R230 批次回歸探針**）。
 
-## 預覽編號與自動化硬防線驗收
+## 本機版本與自動化硬防線驗收（`v004`）
 
-- **本輪預覽版號**：`v001`（由 `node tools/prepare-preview.mjs` 產生並同步 `offline.html`）。
-- **自動化驗收紀錄**：
-  - `node C:\projects\webApp\webapp-kit\tools\upgrade-fleet.mjs --apps sa-electricity --rebuild-offline --verify --smoke`：全綠通過（17/17 Oracles、8/8 R230 probes、`stability-lint --strict` **0 error(s), 0 warn(s)**、`stability-smoke` **8/8 關全綠**）。
-  - `node --test tools/verify.mjs`：**21/21 PASS**（100%）。
-  - `node ..\webapp-kit\tools\test-profile.mjs . --require-confirmed`：通過（`confirmed` · `v001`）。
-- **四端 Chrome CDP 截圖實測（模擬環境，存放於 Scratch）**：
-  - 桌機阿拉伯語 RTL（`1280×800`）：`scrollW=1280, scrollH=800, headerH=44`，雙欄一屏零溢位。
-  - 手機阿拉伯語 RTL（`390×844`）：`scrollW=390, headerH=44`，按鈕熱區皆 `≥ 44×44px`。
-  - A4 直向列印（`794×1123`）與 `offline.html` 英語 LTR 離線單檔（`1280×800`）：單頁完整、零水平溢位。
+- **本輪本機版號**：`v004`（由 `node tools/prepare-preview.mjs` 自 `v003` 遞增並同步 `offline.html`）。
+- **自動化驗收紀錄（全綠）**：
+  - `node C:\projects\webApp\webapp-kit\tools\check-law-spec.mjs C:\projects\webApp\sa-electricity --require-r0-verified`：**PASS**（`r0Status: "R0-VERIFIED"`, 0 error, 0 warn）。
+  - `node C:\projects\webApp\webapp-kit\tools\upgrade-fleet.mjs --apps sa-electricity --rebuild-offline --verify --smoke`：**PASS**（`ok: true`, `failed: 0`, `verified: true`）。
+  - `node C:\projects\webApp\webapp-kit\tools\verify-calc-app.mjs C:\projects\webApp\sa-electricity`：**PASS**（`25/25` Oracles、`9/9` R230 checks）。
+  - `node --test tools/verify.mjs`：**21/21 PASS**。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\sa-electricity`：**PASS**（`0 error(s), 0 warn(s), 1 info`）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs C:\projects\webApp\sa-electricity`：**PASS**（`8/8 gates`）。
 
-## 歷史版本與正式站瀏覽統計
+## 發布與獨立驗收狀態（MAINT-0101 本機修繕限定）
 
-- 首版 `history/index.json` 為空陣列 `[]`；後續正式發布由 `tools/publish.mjs` 自動封存前一版固定 HTML。
-- GoatCounter 僅於正式站 `https://peterkuo.github.io/sa-electricity/` 線上頂層可見時記錄一次固定路徑 `/sa-electricity/`，本機預覽、`file://` 與 `offline.html` 均完全跳過。
-
-## GitHub 公開目錄與發布狀態
-
-- `tools/directory-names.json` 已填妥全部 **18 語系**當地名稱（繁體中文：`沙烏地阿拉伯 SEC 電費試算`；簡體中文：`沙特阿拉伯 SEC 电费计算器`；阿拉伯文：`حاسبة فاتورة الكهرباء السعودية (SEC)`）。
-- **發布狀態**：新 App 首發鎖定保持開啟，交由父代理審查與後續收尾發布。
-
-- **Codex 獨立複審 (R2, 2026-12-30)**: PASS (0 P0 / 0 P1, **96/100**), session 01a2c5cc-a201-7512-a072-d7718bf05584 — 已驗證 SEC 2026 兩段累進電價（18/30 Halalas）、六級斷路器電表費、ZATCA 15% VAT、SERA §36-2-2 短週期例外警示、完整含稅帳單差額（660/660 零漂移）、阿英 RTL/LTR 與 Bidi 隔離。待 GH 發布員單線建倉上架。
-
+- **本機提交限定**：本輪僅完成本機 `git commit`，**未執行** `git push`、未發布 Pages、未觸發 GitHub Actions、未投遞 `directory-queue`、未執行 `gh`。
+- **待獨立驗收複核**：**未自簽 Codex 獨立驗收**；本案已準備就緒，交由 Codex ThinkTank-2 / Maintenance Control / 獨立驗收中心執行 `v004` 複驗與後續放行決策。
+- **歷史版本與公開目錄**：`tools/directory-names.json` 維持全部 18 語系當地名稱；正式推送與 `history/` 封存留待獨立驗收通過後由指定發布流程辦理。

@@ -4,7 +4,7 @@
   const descriptor = Object.freeze({
   "schemaVersion": "1.0.0",
   "id": "sa-electricity",
-  "revision": "1.0.0",
+  "revision": "2.0.0",
   "mode": "production",
   "templates": [
     "A",
@@ -14,24 +14,25 @@
   "LAW_META": {
     "region": "SA",
     "jurisdiction": "SA-National",
-    "taxYear": 2026,
-    "effectiveFrom": "2026-01-01",
-    "effectiveTo": "2026-12-31",
-    "reviewDue": "2027-01-01",
+    "taxYear": 2027,
+    "effectiveFrom": "2027-01-01",
+    "effectiveTo": "2027-12-31",
+    "reviewDue": "2028-01-01",
     "authority": "Saudi Electricity Company (SEC / Saudi Energy) · Saudi Electricity Regulatory Authority (SERA) · ZATCA",
-    "officialUrl": "https://www.se.com.sa/Ourservices/ColumnC/Bills-and-Consumption/ConsumptionTariffs/CT1",
-    "checkedAt": "2026-12-30",
+    "officialUrl": "https://www.se.com.sa/en/Ourservices/ColumnC/Bills-and-Consumption/ConsumptionTariffs/CT1",
+    "checkedAt": "2027-01-01",
     "timeZone": "Asia/Riyadh",
     "sources": [
-      "Saudi Electricity Company (SEC / Saudi Energy) Official Residential Consumption Tariff (https://www.se.com.sa/Ourservices/ColumnC/Bills-and-Consumption/ConsumptionTariffs/CT1, verified Dec 2026): 2-tier progressive residential tariff for a 30-day standard billing cycle — Tier 1 (1–6,000 kWh/30d, i.e. 200 kWh/day): 18 Halalas/kWh (SAR 0.18/kWh); Tier 2 (>6,000 kWh/30d): 30 Halalas/kWh (SAR 0.30/kWh). See also SEC 2027 Tariff Announcement (https://www.se.com.sa/ar-SA/News/CorporateNews/CorporateNews55/) tracked via reviewDue: 2027-01-01.",
-      "Saudi Electricity Regulatory Authority (SERA) Electricity Service Guide (§36-2-2 p. 44 pro-rata billing cycle formula & provider-caused short-cycle <30d full 6,000 kWh Tier 1 protection; Appendix 2 Table 3 p. 79 Monthly Meter Reading, Maintenance & Bill Preparation Fixed Service Fee by Main Circuit Breaker Capacity before 15% VAT: 20–<100A: SAR 10/mo; 100–<200A: SAR 15/mo; 200–<300A: SAR 21/mo; 300–<400A: SAR 22/mo; =400A: SAR 25/mo; >400A: SAR 30/mo).",
-      "Zakat, Tax and Customs Authority (ZATCA, https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx): 15% standard Value Added Tax (VAT) applied to the combined pre-VAT subtotal of residential electricity consumption charges and meter service fee."
+      "Official Gazette (Umm Al-Qura) — SERA Board Decision No. 5/71/2026 (https://www.uqn.gov.sa/decisions-and-regulations/rules-and-regulations/4002698, published 25 Dec 2026, effective 1 Jan 2027): Amendments to the Electricity Service Guide introducing the monthly Fixed Tariff (replacing legacy meter reading/maintenance fees) prorated by billing days and updated 2027 residential consumption tariff.",
+      "Saudi Electricity Company (SEC / Saudi Energy) Official Residential Tariff (https://www.se.com.sa/en/Ourservices/ColumnC/Bills-and-Consumption/ConsumptionTariffs/CT1 & https://www.se.com.sa/ar-SA/News/CorporateNews/CorporateNews55/, effective 2027-01-01): 2-tier progressive residential tariff for a 30-day cycle — Tier 1 (1–6,000 kWh/30d, 200 kWh/day): 21 Halalas/kWh (SAR 0.21/kWh); Tier 2 (>6,000 kWh/30d): 33 Halalas/kWh (SAR 0.33/kWh); Fixed Monthly Tariff by main breaker capacity before 15% VAT: 20–<100A: SAR 70/mo; 100–<200A: SAR 80/mo; 200–<300A: SAR 90/mo; ≥300A (300–<400A, 400A, >400A): SAR 100/mo.",
+      "Saudi Electricity Regulatory Authority (SERA) Electricity Service Guide (https://www.sera.gov.sa/-/media/4a51a8ff4b5a45609033cfb7fea9d644.ashx, §36-2-2 pro-rata billing cycle formula & provider-caused short-cycle <30d full 6,000 kWh Tier 1 protection; historical 2026 Appendix 2 Table 1 energy 18/30 halalas & Appendix 5 Table 3 legacy meter fee SAR 10/15/21/22/25/30 retained in sa-sec-res-2026).",
+      "Zakat, Tax and Customs Authority (ZATCA, https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx): 15% standard Value Added Tax (VAT) applied to the combined pre-VAT subtotal of residential electricity consumption charges and fixed/meter tariff."
     ],
     "exclusions": [
-      "Models 2026 SEC Residential Consumption Tariff for standard and customer-initiated billing cycles (2 progressive tiers with 30-day pro-rata scaling 200 * D kWh, breaker-based meter service fees, and 15% ZATCA VAT). Under SERA Electricity Service Guide §36-2-2 (p. 44), a billing cycle shorter than 30 days caused by the service provider retains the full 6,000 kWh Tier 1 slab rather than pro-rating down (a dynamic UI warning is shown whenever billingDays < 30). Excludes Commercial, Governmental, Industrial, Agricultural, Charitable, and Private Educational/Health sector tariffs, Citizen Account / Social Security electricity support credits, connection/reconnection fees, and 2027+ tariff revisions."
+      "Models 2027 (active from 2027-01-01) and 2026 (historical) SEC Residential Consumption Tariffs for standard and customer-initiated billing cycles (2 progressive tiers with 30-day pro-rata scaling 200 * D kWh, breaker-based Fixed Monthly Tariff / legacy meter fee prorated D/30, and 15% ZATCA VAT). Under SERA Electricity Service Guide §36-2-2, a billing cycle shorter than 30 days caused by the service provider retains the full 6,000 kWh Tier 1 slab rather than pro-rating down (a dynamic UI warning is shown whenever billingDays < 30). For cross-year bills spanning 2026-12-31 and 2027-01-01, SEC splits consumption by date (no retroactive repricing). Excludes Commercial, Private Educational/Medical, Governmental, Industrial, Agricultural, and Charitable tariffs, Citizen Account / Social Security direct support credits, breakers <20A, and connection/reconnection fees."
     ],
     "assumptions": [
-      "All monetary values are computed in exact integer Saudi Halalas (1 SAR = 100 Halalas, BigInt) with HALF_UP rounding. Tier 1 pro-rata threshold is exact integer 200 * billingDays kWh (6,000 * D / 30) for standard/customer-initiated cycles. Daily pro-rating of the monthly breaker meter fee (fee * D / 30) and single-step 15% VAT rounding on the combined subtotal represent standard billing-model approximations. The +1,000 kWh Summer AC impact is computed as the exact counterfactual difference between two full VAT-inclusive bills (totalBill(kwh + 1000) - totalBill(kwh))."
+      "All monetary values are computed in exact integer Saudi Halalas (1 SAR = 100 Halalas, BigInt) with HALF_UP rounding. Tier 1 pro-rata threshold is exact integer 200 * billingDays kWh (6,000 * D / 30) for standard/customer-initiated cycles. Monthly Fixed Tariff (2027) / legacy meter fee (2026) is prorated by D / 30 with HALF_UP rounding, and 15% ZATCA VAT is rounded HALF_UP on the combined pre-VAT subtotal. The +1,000 kWh Summer AC impact is computed as the exact counterfactual difference between two full VAT-inclusive bills (totalBill(kwh + 1000) - totalBill(kwh))."
     ]
   },
   "ruleSets": [
@@ -40,6 +41,12 @@
       "from": "2026-01-01",
       "toExclusive": "2027-01-01",
       "paramsRef": "sa2026"
+    },
+    {
+      "id": "sa-sec-res-2027",
+      "from": "2027-01-01",
+      "toExclusive": "2028-01-01",
+      "paramsRef": "sa2027"
     }
   ],
   "format": {
@@ -156,6 +163,39 @@
         },
         "gt400": {
           "halalas": "3000"
+        }
+      }
+    },
+    "sa2027": {
+      "maxKwh": "50000",
+      "minDays": "25",
+      "maxDays": "35",
+      "standardDays": "30",
+      "tier1DailyKwh": "200",
+      "tier1RateHalalas": "21",
+      "tier2RateHalalas": "33",
+      "vatRatePct": "15",
+      "vatMultiplierPct": "115",
+      "plusAcDeltaKwh": "1000",
+      "annualDays": "360",
+      "breakerFees": {
+        "lt100": {
+          "halalas": "7000"
+        },
+        "a100": {
+          "halalas": "8000"
+        },
+        "a200": {
+          "halalas": "9000"
+        },
+        "a300": {
+          "halalas": "10000"
+        },
+        "a400": {
+          "halalas": "10000"
+        },
+        "gt400": {
+          "halalas": "10000"
         }
       }
     }
@@ -712,7 +752,15 @@
       "SA-SEC-14-ZERO-KWH-VACANT-HOME-EDGE",
       "SA-SEC-15-HIGH-ESTATE-50000KWH-MAX",
       "SA-SEC-16-PRORATA-31D-200A-HALF-UP-CHECK",
-      "SA-SEC-17-COUNTERFACTUAL-AC-5999KWH-EXACT-DIFF"
+      "SA-SEC-17-COUNTERFACTUAL-AC-5999KWH-EXACT-DIFF",
+      "SA-SEC-2027-01-DEFAULT-FAMILY-SPRING-4200KWH-30D-100A",
+      "SA-SEC-2027-02-BOUNDARY-AT-6000KWH-30D-100A",
+      "SA-SEC-2027-03-BOUNDARY-AFTER-6001KWH-30D-100A",
+      "SA-SEC-2027-04-SUMMER-AC-6500KWH-30D-200A",
+      "SA-SEC-2027-05-VILLA-PEAK-9500KWH-30D-UNIFIED-300A",
+      "SA-SEC-2027-06-PRORATA-SHORT-28D-5800KWH-LT100A",
+      "SA-SEC-2027-07-PRORATA-LONG-33D-6400KWH-100A",
+      "SA-SEC-2027-08-ZERO-KWH-VACANT-30D-100A"
     ]
   },
   "acceptance": {

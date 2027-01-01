@@ -1,9 +1,10 @@
 'use strict';
 
-// Single-source-of-truth adapter delegating all 2026 Saudi Electricity Company (SEC / SERA)
-// residential electricity tariff calculations (30-day pro-rata 6,000 kWh Tier 1 @ 18 Halalas vs
-// Tier 2 @ 30 Halalas, Ampere breaker fixed meter fee pro-rated D/30, 15% ZATCA VAT, and
-// piecewise +1,000 kWh Summer AC impact) to calculator-kit + descriptor (BigInt halalas, HALF_UP).
+// Single-source-of-truth adapter delegating Saudi Electricity Company (SEC / SERA)
+// residential electricity tariff calculations (2027 active: 21/33 halalas & SAR 70/80/90/100
+// Fixed Monthly Tariff per SERA Decision No. 5/71/2026; 2026 historical: 18/30 halalas &
+// SAR 10-30 legacy meter fee; 30-day pro-rata 6,000 kWh Tier 1, 15% ZATCA VAT, and exact
+// counterfactual +1,000 kWh Summer AC impact) to calculator-kit + descriptor (BigInt halalas, HALF_UP).
 const SaElectricityCalc = (() => {
 const isNodeCjs = typeof module !== 'undefined' && typeof require === 'function';
 const CK = isNodeCjs
@@ -18,8 +19,11 @@ if (!CK || !DESCRIPTOR) {
 }
 
 const kitEngine = CK.createCalculatorEngine(DESCRIPTOR);
-const SA_PARAMS = DESCRIPTOR.params.sa2026;
-const ACTIVE_RULESET = DESCRIPTOR.ruleSets[0];
+const RULE_SETS = [...DESCRIPTOR.ruleSets].sort((a, b) => a.from.localeCompare(b.from));
+const EARLIEST_RULESET = RULE_SETS[0];
+const LATEST_RULESET = RULE_SETS[RULE_SETS.length - 1];
+const SA_PARAMS = DESCRIPTOR.params[LATEST_RULESET.paramsRef];
+const RULESET_BY_ID = Object.fromEntries(RULE_SETS.map(rs => [rs.id, rs]));
 
 const LAW_META = Object.freeze({
   region: 'SA',
@@ -50,6 +54,7 @@ function isLawReviewDue(now = new Date()) {
 }
 
 const BREAKER_TIERS = Object.freeze(['lt100', 'a100', 'a200', 'a300', 'a400', 'gt400']);
+const TARIFF_YEARS = Object.freeze(['2027', '2026']);
 const MAX_KWH = Number(SA_PARAMS.maxKwh);
 const MIN_DAYS = Number(SA_PARAMS.minDays);
 const MAX_DAYS = Number(SA_PARAMS.maxDays);
@@ -57,7 +62,8 @@ const MAX_DAYS = Number(SA_PARAMS.maxDays);
 const DEFAULT_STATE = Object.freeze({
   consumptionKwh: 4200,
   billingDays: 30,
-  breakerCapacity: 'a100'
+  breakerCapacity: 'a100',
+  tariffYear: '2027'
 });
 
 const PRESET_SCENARIOS = Object.freeze({
@@ -163,10 +169,12 @@ function normalizeStateRuntime(raw) {
   const kwhP = parseStrictQuantityInt(src.consumptionKwh, { min: 0, max: MAX_KWH });
   const daysP = parseStrictQuantityInt(src.billingDays, { min: MIN_DAYS, max: MAX_DAYS });
   const breaker = BREAKER_TIERS.includes(src.breakerCapacity) ? src.breakerCapacity : DEFAULT_STATE.breakerCapacity;
+  const tariffYear = TARIFF_YEARS.includes(String(src.tariffYear || '')) ? String(src.tariffYear) : DEFAULT_STATE.tariffYear;
   return {
     consumptionKwh: kwhP.ok ? kwhP.value : DEFAULT_STATE.consumptionKwh,
     billingDays: daysP.ok ? daysP.value : DEFAULT_STATE.billingDays,
-    breakerCapacity: breaker
+    breakerCapacity: breaker,
+    tariffYear
   };
 }
 
@@ -189,13 +197,16 @@ function encodeScenarioHash(state) {
   params.set('kwh', String(s.consumptionKwh));
   params.set('days', String(s.billingDays));
   params.set('amp', s.breakerCapacity);
+  if (s.tariffYear && s.tariffYear !== DEFAULT_STATE.tariffYear) {
+    params.set('yr', s.tariffYear);
+  }
   return `#${params.toString()}`;
 }
 
 function parseScenarioHash(hashStr) {
   if (typeof hashStr !== 'string' || !hashStr.startsWith('#') || hashStr.length <= 1) return null;
   const params = new URLSearchParams(hashStr.slice(1));
-  if (!params.has('kwh') && !params.has('days') && !params.has('amp')) return null;
+  if (!params.has('kwh') && !params.has('days') && !params.has('amp') && !params.has('yr')) return null;
   const patch = {};
   if (params.has('kwh')) {
     const p = parseStrictQuantityInt(params.get('kwh'), { min: 0, max: MAX_KWH });
@@ -208,20 +219,41 @@ function parseScenarioHash(hashStr) {
   if (params.has('amp') && BREAKER_TIERS.includes(params.get('amp'))) {
     patch.breakerCapacity = params.get('amp');
   }
+  if (params.has('yr') && TARIFF_YEARS.includes(params.get('yr'))) {
+    patch.tariffYear = params.get('yr');
+  }
   return Object.keys(patch).length > 0 ? patch : null;
 }
 
 function toNumber(v) {
-  return typeof v === 'bigint' ? Number(v) : v;
+  if (typeof v === 'bigint') return Number(v);
+  if (typeof v === 'string' && /^-?\d+$/.test(v)) return Number(v);
+  return v;
+}
+
+function resolveEvaluationDate(src, options) {
+  if (options && typeof options.evaluationDate === 'string' && options.evaluationDate.trim()) {
+    return options.evaluationDate.trim();
+  }
+  const yr = src && typeof src === 'object' ? String(src.tariffYear || '') : '';
+  if (yr === '2026') return '2026-12-31';
+  if (yr === '2027') {
+    const today = getRiyadhIsoDate();
+    return today >= '2027-01-01' ? today : '2027-01-01';
+  }
+  return getRiyadhIsoDate();
 }
 
 function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
   const src = state && typeof state === 'object' ? state : {};
-  const evalDate = options.evaluationDate || getRiyadhIsoDate();
-  const clampedDate = evalDate < ACTIVE_RULESET.from ? ACTIVE_RULESET.from : (evalDate >= ACTIVE_RULESET.toExclusive ? LAW_META.effectiveTo : evalDate);
+  const evalDate = resolveEvaluationDate(src, options);
+  // Pre-window dates (< 2026-01-01) are NOT silently clamped; kitEngine returns notApplicable.
+  // Post-window dates (>= 2028-01-01) fall back to latest enacted ruleset with reviewDue warning.
+  const isPostWindow = evalDate >= LATEST_RULESET.toExclusive;
+  const effectiveEvalDate = isPostWindow ? LAW_META.effectiveTo : evalDate;
   const dateCtx = {
     evaluationDate: evalDate,
-    staleRuleFallback: evalDate >= ACTIVE_RULESET.toExclusive,
+    staleRuleFallback: isPostWindow,
     reviewDue: evalDate >= LAW_META.reviewDue
   };
   const domMap = {
@@ -266,13 +298,26 @@ function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
     };
   }
 
+  if (Object.hasOwn(src, 'tariffYear') && src.tariffYear !== undefined && !TARIFF_YEARS.includes(String(src.tariffYear))) {
+    return {
+      ok: false,
+      actionsAllowed: false,
+      status: 'invalid',
+      errorField: 'tariffYear',
+      errorDomId: null,
+      errorKind: 'enum',
+      reason: 'invalid-enum',
+      dateCtx
+    };
+  }
+
   const res = kitEngine.evaluate(
     {
       consumptionKwh: rawKwh,
       billingDays: rawDays,
       breakerCapacity: rawBreaker
     },
-    { evaluationDate: clampedDate }
+    { evaluationDate: effectiveEvalDate }
   );
 
   if (!res.actionsAllowed) {
@@ -282,16 +327,21 @@ function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
       status: res.status || 'invalid',
       errorField: res.errorField || null,
       errorDomId: domMap[res.errorField] || null,
-      errorKind: 'int',
+      errorKind: res.status === 'notApplicable' ? 'date' : 'int',
       reason: res.reason || 'invalid',
       dateCtx
     };
   }
 
+  const activeRs = RULESET_BY_ID[res.snapshot.ruleSetId] || LATEST_RULESET;
+  const activeParams = DESCRIPTOR.params[activeRs.paramsRef] || SA_PARAMS;
+  const resolvedYear = activeRs.id.includes('2026') ? '2026' : '2027';
+
   const s = {
     consumptionKwh: Number(rawKwh.trim()),
     billingDays: Number(rawDays.trim()),
-    breakerCapacity: rawBreaker
+    breakerCapacity: rawBreaker,
+    tariffYear: resolvedYear
   };
   const out = res.snapshot.outputs;
   return {
@@ -300,6 +350,9 @@ function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
     state: s,
     snapshot: res.snapshot,
     dateCtx,
+    tariffYear: resolvedYear,
+    tier1RateHalalas: Number(activeParams.tier1RateHalalas),
+    tier2RateHalalas: Number(activeParams.tier2RateHalalas),
     tier1CapKwh: toNumber(out.tier1CapKwh),
     tier1Kwh: toNumber(out.tier1Kwh),
     tier2Kwh: toNumber(out.tier2Kwh),
@@ -333,6 +386,7 @@ return Object.freeze({
   getRiyadhIsoDate,
   isLawReviewDue,
   BREAKER_TIERS,
+  TARIFF_YEARS,
   MAX_KWH,
   MIN_DAYS,
   MAX_DAYS,

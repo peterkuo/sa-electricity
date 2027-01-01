@@ -14,6 +14,7 @@ const {
   LAW_META,
   isLawReviewDue,
   BREAKER_TIERS,
+  TARIFF_YEARS,
   MAX_KWH,
   MIN_DAYS,
   MAX_DAYS,
@@ -53,6 +54,15 @@ const DERIVED_OUTPUT_IDS = Object.freeze([
   'traceRuleVal'
 ]);
 
+const BREAKER_TEXT_KEYS = Object.freeze({
+  lt100: { '2027': 'breakerLt100Btn', '2026': 'breakerLt100Btn2026' },
+  a100: { '2027': 'breakerA100Btn', '2026': 'breakerA100Btn2026' },
+  a200: { '2027': 'breakerA200Btn', '2026': 'breakerA200Btn2026' },
+  a300: { '2027': 'breakerA300Btn', '2026': 'breakerA300Btn2026' },
+  a400: { '2027': 'breakerA400Btn', '2026': 'breakerA400Btn2026' },
+  gt400: { '2027': 'breakerGt400Btn', '2026': 'breakerGt400Btn2026' }
+});
+
 if (typeof document !== 'undefined') {
   const el = id => document.getElementById(id);
 
@@ -75,6 +85,11 @@ if (typeof document !== 'undefined') {
       type: 'enum',
       options: [...BREAKER_TIERS],
       default: DEFAULT_STATE.breakerCapacity
+    },
+    tariffYear: {
+      type: 'enum',
+      options: [...TARIFF_YEARS],
+      default: DEFAULT_STATE.tariffYear
     }
   }, {
     normalizeState: normalizeStateRuntime
@@ -128,6 +143,11 @@ if (typeof document !== 'undefined') {
         selector: '[data-breaker-capacity]',
         datasetKey: 'breakerCapacity',
         field: 'breakerCapacity'
+      },
+      {
+        selector: '[data-tariff-year]',
+        datasetKey: 'tariffYear',
+        field: 'tariffYear'
       }
     ],
     toggles: [],
@@ -138,6 +158,20 @@ if (typeof document !== 'undefined') {
       if (langToggleBtn) {
         langToggleBtn.textContent = t.langSwitchLabel;
         langToggleBtn.setAttribute('aria-label', t.langSwitchAria);
+      }
+
+      const activeYear = state.tariffYear === '2026' ? '2026' : '2027';
+      const is2026 = activeYear === '2026';
+
+      // Sync dynamic tariff-year labels on breaker buttons & section heading
+      const breakerLabelNode = el('breakerLabelOut');
+      if (breakerLabelNode) {
+        breakerLabelNode.textContent = is2026 ? t.breakerLabel2026 : t.breakerLabel;
+      }
+      for (const btn of document.querySelectorAll('[data-breaker-capacity]')) {
+        const capKey = btn.dataset.breakerCapacity;
+        const msgKey = BREAKER_TEXT_KEYS[capKey]?.[activeYear];
+        if (msgKey && t[msgKey]) btn.textContent = t[msgKey];
       }
 
       const activeDraftKeys = Object.keys(drafts);
@@ -205,6 +239,18 @@ if (typeof document !== 'undefined') {
 
       if (existingErr) existingErr.remove();
 
+      const r1Str = isolateLtr(String(res.tier1RateHalalas), lang);
+      const r2Str = isolateLtr(String(res.tier2RateHalalas), lang);
+
+      const barTier1Label = el('barTier1Label');
+      const barTier2Label = el('barTier2Label');
+      const barMeterLabel = el('barMeterLabel');
+      const kpiHeadroomLabel = el('kpiHeadroomLabel');
+      if (barTier1Label) barTier1Label.textContent = t.barTier1LabelFmt.replaceAll('{r1}', r1Str);
+      if (barTier2Label) barTier2Label.textContent = t.barTier2LabelFmt.replaceAll('{r2}', r2Str);
+      if (barMeterLabel) barMeterLabel.textContent = is2026 ? t.barMeterLabel2026 : t.barMeterLabel;
+      if (kpiHeadroomLabel) kpiHeadroomLabel.textContent = t.kpiHeadroomLabelFmt.replaceAll('{r2}', r2Str);
+
       const traceNode = el('traceRuleVal');
       if (traceNode && res.snapshot) {
         traceNode.textContent = `${res.snapshot.ruleSetId} · ${res.snapshot.evaluationDate}`;
@@ -229,16 +275,16 @@ if (typeof document !== 'undefined') {
 
       if (res.state.consumptionKwh === 0) {
         pill.dataset.status = 'ok';
-        pill.textContent = t.statusZeroKwh;
+        pill.textContent = is2026 ? t.statusZeroKwh2026 : t.statusZeroKwh2027;
       } else if (res.inTier2) {
         pill.dataset.status = 'negative';
-        pill.textContent = t.statusTier2Over;
+        pill.textContent = t.statusTier2OverFmt.replaceAll('{r2}', r2Str);
       } else if (res.headroomKwh <= 1000) {
         pill.dataset.status = 'warn';
-        pill.textContent = t.statusTier1Near;
+        pill.textContent = t.statusTier1NearFmt.replaceAll('{r1}', r1Str);
       } else {
         pill.dataset.status = 'ok';
-        pill.textContent = t.statusTier1Safe;
+        pill.textContent = t.statusTier1SafeFmt.replaceAll('{r1}', r1Str);
       }
 
       const maxComp = Math.max(
@@ -273,16 +319,16 @@ if (typeof document !== 'undefined') {
       el('acImpactSub').textContent = t.kpiAcImpactSubFmt;
 
       el('preVatOut').textContent = `${fmtSarHalalas(res.subtotalExclVatHalalas)} + ${fmtSarHalalas(res.vat15PctHalalas)}`;
-      el('preVatSub').textContent = t.kpiPreVatSubFmt
+      el('preVatSub').textContent = (is2026 ? t.kpiPreVatSubFmt2026 : t.kpiPreVatSubFmt2027)
         .replaceAll('{energy}', energyStr)
         .replaceAll('{meter}', meterStr);
 
       el('effRateOut').textContent = res.state.consumptionKwh === 0
         ? t.kpiEffRateZero
         : t.kpiEffRateFmt.replaceAll('{rate}', isolateLtr(fmtHalalasRateFromTenths(res.effectiveRateTenthsHalala), lang));
-      el('effRateSub').textContent = t.kpiEffRateSubFmt;
+      el('effRateSub').textContent = is2026 ? t.kpiEffRateSubFmt2026 : t.kpiEffRateSubFmt;
 
-      const baseProRata = t.proRataHintFmt
+      const baseProRata = (is2026 ? t.proRataHintFmt2026 : t.proRataHintFmt2027)
         .replaceAll('{days}', daysStr)
         .replaceAll('{cap}', capStr)
         .replaceAll('{monthly}', monthlyMeterStr);
@@ -292,7 +338,7 @@ if (typeof document !== 'undefined') {
 
       if (res.state.consumptionKwh === 0) {
         banner.dataset.tone = 'ok';
-        banner.textContent = t.insightZeroFmt
+        banner.textContent = (is2026 ? t.insightZeroFmt2026 : t.insightZeroFmt2027)
           .replaceAll('{meter}', meterStr)
           .replaceAll('{vat}', vatStr)
           .replaceAll('{total}', totalStr)
@@ -302,10 +348,13 @@ if (typeof document !== 'undefined') {
         banner.textContent = t.insightTier2Fmt
           .replaceAll('{cap}', capStr)
           .replaceAll('{over}', isolateLtr(fmtInt(res.tier2Kwh), lang))
+          .replaceAll('{r1}', r1Str)
+          .replaceAll('{r2}', r2Str)
           .replaceAll('{acImpact}', acImpactStr);
       } else {
         banner.dataset.tone = res.headroomKwh <= 1000 ? 'warn' : 'ok';
         banner.textContent = t.insightTier1Fmt
+          .replaceAll('{r1}', r1Str)
           .replaceAll('{headroom}', isolateLtr(fmtInt(res.headroomKwh), lang))
           .replaceAll('{cap}', capStr)
           .replaceAll('{days}', daysStr)
@@ -331,16 +380,21 @@ if (typeof document !== 'undefined') {
         };
       }
 
+      const is2026 = res.tariffYear === '2026';
       const summary = t.summaryTemplate
+        .replaceAll('{yr}', res.tariffYear)
         .replaceAll('{days}', String(state.billingDays))
         .replaceAll('{total}', fmtSarHalalas(res.totalBillHalalas))
         .replaceAll('{annual}', fmtSarHalalas(res.annualProjectedHalalas))
         .replaceAll('{kwh}', fmtInt(state.consumptionKwh))
         .replaceAll('{cap}', fmtInt(res.tier1CapKwh))
+        .replaceAll('{r1}', String(res.tier1RateHalalas))
+        .replaceAll('{r2}', String(res.tier2RateHalalas))
         .replaceAll('{t1Kwh}', fmtInt(res.tier1Kwh))
         .replaceAll('{t1Cost}', fmtSarHalalas(res.tier1ChargeHalalas))
         .replaceAll('{t2Kwh}', fmtInt(res.tier2Kwh))
         .replaceAll('{t2Cost}', fmtSarHalalas(res.tier2ChargeHalalas))
+        .replaceAll('{feeName}', is2026 ? t.feeName2026 : t.feeName2027)
         .replaceAll('{meter}', fmtSarHalalas(res.meterFeeHalalas))
         .replaceAll('{vat}', fmtSarHalalas(res.vat15PctHalalas))
         .replaceAll('{acImpact}', fmtSarHalalas(res.plus1000AcImpactWithVatHalalas));
@@ -358,15 +412,17 @@ if (typeof document !== 'undefined') {
       };
     },
     buildCsvRows({ evalResult: res, state, t }) {
+      const is2026 = res.tariffYear === '2026';
       return [
         [{ kind: 'text', value: t.csvColItem }, { kind: 'text', value: t.csvColValue }, { kind: 'text', value: t.csvColUnit }],
+        [{ kind: 'text', value: t.csvTariffYear }, { kind: 'text', value: res.tariffYear }, { kind: 'text', value: 'SEC' }],
         [{ kind: 'text', value: t.consumptionKwhLabel }, { kind: 'validated-number', minor: BigInt(state.consumptionKwh), digits: 0 }, { kind: 'text', value: 'kWh' }],
         [{ kind: 'text', value: t.billingDaysLabel }, { kind: 'validated-number', minor: BigInt(state.billingDays), digits: 0 }, { kind: 'text', value: 'days' }],
         [{ kind: 'text', value: t.csvTier1Cap }, { kind: 'validated-number', minor: BigInt(res.tier1CapKwh), digits: 0 }, { kind: 'text', value: 'kWh' }],
-        [{ kind: 'text', value: t.csvTier1Charge }, { kind: 'validated-number', minor: BigInt(res.tier1ChargeHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
-        [{ kind: 'text', value: t.csvTier2Charge }, { kind: 'validated-number', minor: BigInt(res.tier2ChargeHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
+        [{ kind: 'text', value: t.csvTier1ChargeFmt.replaceAll('{r1}', String(res.tier1RateHalalas)) }, { kind: 'validated-number', minor: BigInt(res.tier1ChargeHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
+        [{ kind: 'text', value: t.csvTier2ChargeFmt.replaceAll('{r2}', String(res.tier2RateHalalas)) }, { kind: 'validated-number', minor: BigInt(res.tier2ChargeHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
         [{ kind: 'text', value: t.csvEnergyTotal }, { kind: 'validated-number', minor: BigInt(res.energyChargeHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
-        [{ kind: 'text', value: t.csvMeterFee }, { kind: 'validated-number', minor: BigInt(res.meterFeeHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
+        [{ kind: 'text', value: is2026 ? t.csvMeterFee2026 : t.csvMeterFee2027 }, { kind: 'validated-number', minor: BigInt(res.meterFeeHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
         [{ kind: 'text', value: t.csvPreVat }, { kind: 'validated-number', minor: BigInt(res.subtotalExclVatHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
         [{ kind: 'text', value: t.csvVat15 }, { kind: 'validated-number', minor: BigInt(res.vat15PctHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
         [{ kind: 'text', value: t.csvTotalBill }, { kind: 'validated-number', minor: BigInt(res.totalBillHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
@@ -395,8 +451,9 @@ if (typeof document !== 'undefined') {
     btn.onclick = () => {
       const preset = PRESET_SCENARIOS[key];
       if (!preset) return;
+      const curState = workbench.getState ? workbench.getState() : DEFAULT_STATE;
       workbench.applyExternalState(
-        { ...preset },
+        { ...preset, tariffYear: curState.tariffYear || DEFAULT_STATE.tariffYear },
         { persist: true, pushToHistory: true, historyLabel: `preset-${key}` }
       );
     };

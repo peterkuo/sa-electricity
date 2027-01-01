@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="حاسبة فاتورة الكهرباء السعودية (SEC 2026): شرائح 18 و30 هللة النسبية (6,000 ك.و.س/30 يوم)، رسوم العداد حسب القاطع وضريبة 15% بدون إنترنت | Saudi SEC Residential Electricity Bill Calculator.">
+  <meta name="description" content="حاسبة فاتورة الكهرباء السعودية (SEC 2027): شرائح 21 و33 هللة النسبية (6,000 ك.و.س/30 يوم)، التعريفة الثابتة حسب القاطع (70–100 ر.س) وضريبة 15% بدون إنترنت مع مقارنة 2026 | Saudi SEC Residential Electricity Bill Calculator.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="حاسبة فاتورة الكهرباء السعودية (SEC 2026)">
-  <meta property="og:description" content="احسب فاتورة كهرباء السعودية السكنية (18/30 هللة، التناسب لـ 30 يوم، رسوم القاطع بالأمبير وضريبة 15% ZATCA) محليًا 100%.">
+  <meta property="og:title" content="حاسبة فاتورة الكهرباء السعودية (SEC 2027)">
+  <meta property="og:description" content="احسب فاتورة كهرباء السعودية السكنية 2027 (21/33 هللة، التعريفة الثابتة 70–100 ر.س، التناسب لـ 30 يوم وضريبة 15% ZATCA) محليًا 100%.">
   <title>حاسبة فاتورة الكهرباء السعودية (SEC)</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -33,7 +33,7 @@
         <div class="title-row">
           <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l9.5-12H13L13 2Z"/></svg>
           <strong id="appTitle" data-text="appTitle">حاسبة فاتورة الكهرباء السعودية (SEC)</strong>
-          <span class="region-pill" data-text="regionBadge">السعودية · SEC 2026</span>
+          <span class="region-pill" data-text="regionBadge">السعودية · SEC 2027</span>
         </div>
         <span class="ver-wrap" dir="ltr">
           <small id="version"></small>
@@ -50,7 +50,7 @@
     </header>
 
     <div id="lawReview" class="law-banner" role="status" hidden>
-      <span data-text="lawReviewText">تم بلوغ تاريخ المراجعة السنوية لتعرفة الكهرباء السكنية في السعودية (2027-01-01). يرجى التحقق من أحدث شرائح شركة الكهرباء السعودية (se.com.sa) وهيئة تنظيم الكهرباء (sera.gov.sa).</span>
+      <span data-text="lawReviewText">تم بلوغ تاريخ المراجعة السنوية لتعرفة الكهرباء السكنية في السعودية (2028-01-01). يرجى التحقق من أحدث شرائح شركة الكهرباء السعودية (se.com.sa) وهيئة تنظيم الكهرباء (sera.gov.sa).</span>
     </div>
 
     <div id="storageBanner" class="storage-banner" role="status" hidden>
@@ -68,58 +68,58 @@
         <section class="card hero-card" aria-live="polite">
           <div class="hero-head">
             <span class="label" data-text="heroLabel">إجمالي فاتورة الكهرباء التقديرية (شامل ضريبة 15%)</span>
-            <span id="statusPill" class="status-pill" data-status="ok">الشريحة 1 · 18 هللة/ك.و.س</span>
+            <span id="statusPill" class="status-pill" data-status="ok">الشريحة 1 · 21 هللة/ك.و.س</span>
           </div>
 
           <div class="hero-metric">
-            <output id="totalBillOut" dir="ltr">SAR 886.65</output>
+            <output id="totalBillOut" dir="ltr">SAR 1,106.30</output>
             <span id="cycleSuffixOut" class="cycle-suffix">/ 30 يوم</span>
-            <span id="annualProjectedOut" class="sub-metric num">SAR 10,639.80 سنويًا · SAR 29.56/يوم</span>
+            <span id="annualProjectedOut" class="sub-metric num">SAR 13,275.60 سنويًا · SAR 36.88/يوم</span>
           </div>
 
           <div class="compare-bars" aria-hidden="true">
             <div class="bar-row">
-              <span class="bar-label" data-text="barTier1Label">الشريحة 1 (18 هللة)</span>
+              <span id="barTier1Label" class="bar-label" data-text="barTier1Label">الشريحة 1 (21 هللة)</span>
               <div class="bar-track"><span id="barTier1Fill" class="bar-fill bar-t1" style="width:100%"></span></div>
-              <strong id="barTier1Val" class="bar-val num accent-text" dir="ltr">SAR 756.00</strong>
+              <strong id="barTier1Val" class="bar-val num accent-text" dir="ltr">SAR 882.00</strong>
             </div>
             <div class="bar-row">
-              <span class="bar-label" data-text="barTier2Label">الشريحة 2 (30 هللة)</span>
+              <span id="barTier2Label" class="bar-label" data-text="barTier2Label">الشريحة 2 (33 هللة)</span>
               <div class="bar-track"><span id="barTier2Fill" class="bar-fill bar-t2" style="width:0%"></span></div>
               <strong id="barTier2Val" class="bar-val num" dir="ltr">SAR 0.00</strong>
             </div>
             <div class="bar-row">
-              <span class="bar-label" data-text="barMeterLabel">رسوم العداد (نسبي)</span>
-              <div class="bar-track"><span id="barMeterFill" class="bar-fill bar-meter" style="width:4%"></span></div>
-              <strong id="barMeterVal" class="bar-val num" dir="ltr">SAR 15.00</strong>
+              <span id="barMeterLabel" class="bar-label" data-text="barMeterLabel">التعريفة الثابتة (نسبي)</span>
+              <div class="bar-track"><span id="barMeterFill" class="bar-fill bar-meter" style="width:9.1%"></span></div>
+              <strong id="barMeterVal" class="bar-val num" dir="ltr">SAR 80.00</strong>
             </div>
             <div class="bar-row">
               <span class="bar-label" data-text="barVatLabel">ضريبة القيمة (15%)</span>
-              <div class="bar-track"><span id="barVatFill" class="bar-fill bar-vat" style="width:15.3%"></span></div>
-              <strong id="barVatVal" class="bar-val num" dir="ltr">SAR 115.65</strong>
+              <div class="bar-track"><span id="barVatFill" class="bar-fill bar-vat" style="width:16.4%"></span></div>
+              <strong id="barVatVal" class="bar-val num" dir="ltr">SAR 144.30</strong>
             </div>
           </div>
 
           <div class="hero-foot-grid">
             <div class="foot-cell">
-              <span class="muted" data-text="kpiHeadroomLabel">المتبقي قبل شريحة 30 هللة</span>
+              <span id="kpiHeadroomLabel" class="muted" data-text="kpiHeadroomLabel">المتبقي قبل الشريحة 2</span>
               <strong id="headroomOut" class="num">1,800 ك.و.س</strong>
               <small id="headroomSub" class="cell-sub num">حد الشريحة 1 لدورة 30 يوم: 6,000 ك.و.س</small>
             </div>
             <div class="foot-cell">
               <span class="muted" data-text="kpiAcImpactLabel">أثر التكييف الصيفي (+1,000 ك.و.س)</span>
-              <strong id="acImpactOut" class="num" dir="ltr">+SAR 207.00</strong>
+              <strong id="acImpactOut" class="num" dir="ltr">+SAR 241.50</strong>
               <small id="acImpactSub" class="cell-sub" data-text="kpiAcImpactSubFmt">شامل ضريبة 15% (حساب تدريجي دقيق)</small>
             </div>
             <div class="foot-cell">
               <span class="muted" data-text="kpiPreVatLabel">قبل الضريبة + ضريبة 15%</span>
-              <strong id="preVatOut" class="num" dir="ltr">SAR 771.00 + SAR 115.65</strong>
-              <small id="preVatSub" class="cell-sub num">الطاقة SAR 756.00 + العداد SAR 15.00</small>
+              <strong id="preVatOut" class="num" dir="ltr">SAR 962.00 + SAR 144.30</strong>
+              <small id="preVatSub" class="cell-sub num">الطاقة SAR 882.00 + الثابتة SAR 80.00</small>
             </div>
             <div class="foot-cell">
               <span class="muted" data-text="kpiEffRateLabel">متوسط التكلفة الفعلية</span>
-              <strong id="effRateOut" class="num">21.1 هللة/ك.و.س</strong>
-              <small id="effRateSub" class="cell-sub" data-text="kpiEffRateSubFmt">شامل رسوم العداد وضريبة 15%</small>
+              <strong id="effRateOut" class="num">26.3 هللة/ك.و.س</strong>
+              <small id="effRateSub" class="cell-sub" data-text="kpiEffRateSubFmt">شامل التعريفة الثابتة وضريبة 15%</small>
             </div>
           </div>
 
@@ -127,10 +127,10 @@
         </section>
 
         <section class="card actions-card">
-          <p class="statutory-bar" data-text="formulaRuleBar">حساب دقيق بالهللات (BigInt HALF_UP) · شرائح SEC 2026 النسبية · رسوم القاطع · ضريبة 15% ZATCA</p>
+          <p class="statutory-bar" data-text="formulaRuleBar">حساب دقيق بالهللات (BigInt HALF_UP) · شرائح SEC 2027 (21/33 هللة) · التعريفة الثابتة · ضريبة 15% ZATCA</p>
           <div class="trace-meta" dir="ltr">
             <span data-text="traceLabel">مجموعة القواعد:</span>
-            <code id="traceRuleVal">sa-sec-res-2026 · 2026-12-30</code>
+            <code id="traceRuleVal">sa-sec-res-2027 · 2027-01-01</code>
           </div>
 
           <button id="shareIncludeScenarioBtn" type="button" class="privacy-optin-btn" aria-pressed="false">
@@ -167,6 +167,14 @@
       <div class="controls-col">
         <section class="card controls-card">
           <div class="field">
+            <span class="label" data-text="tariffYearLabel">فترة التعرفة السكنية (للمقارنة والفواتير العابرة للعام)</span>
+            <div class="tariff-year-grid" role="group">
+              <button type="button" class="seg-btn" data-tariff-year="2027" aria-pressed="true" data-text="tariffYear2027Btn">2027 (الحالي · 21/33 هللة)</button>
+              <button type="button" class="seg-btn" data-tariff-year="2026" aria-pressed="false" data-text="tariffYear2026Btn">2026 (السابق · 18/30 هللة)</button>
+            </div>
+          </div>
+
+          <div class="field">
             <span class="label" data-text="presetLabel">سيناريوهات منزلية سريعة في السعودية</span>
             <div class="preset-grid" role="group">
               <button id="presetAptWinterBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetAptWinter">شقة شتاء · 1,800</button>
@@ -196,17 +204,17 @@
             </div>
           </div>
 
-          <p id="proRataHintOut" class="prorata-hint num">تُحتسب الشريحة 1 نسبيًا: 200 ك.و.س × 30 يوم = 6,000 ك.و.س · رسوم العداد = SAR 15.00 × 30/30</p>
+          <p id="proRataHintOut" class="prorata-hint num">تُحتسب الشريحة 1 نسبيًا: 200 ك.و.س × 30 يوم = 6,000 ك.و.س · التعريفة الثابتة = SAR 80.00 × 30/30</p>
 
           <div class="breaker-box">
-            <span class="label" data-text="breakerLabel">سعة القاطع الرئيسي (أمبير) — رسوم العداد قبل الضريبة</span>
+            <span id="breakerLabelOut" class="label" data-text="breakerLabel">سعة القاطع الرئيسي (أمبير) — التعريفة الثابتة الشهرية قبل الضريبة</span>
             <div class="breaker-grid" role="group">
-              <button type="button" class="seg-btn" data-breaker-capacity="lt100" aria-pressed="false" data-text="breakerLt100Btn">أقل من 100A · 10 ر.س</button>
-              <button type="button" class="seg-btn" data-breaker-capacity="a100" aria-pressed="true" data-text="breakerA100Btn">100–199A · 15 ر.س</button>
-              <button type="button" class="seg-btn" data-breaker-capacity="a200" aria-pressed="false" data-text="breakerA200Btn">200–299A · 21 ر.س</button>
-              <button type="button" class="seg-btn" data-breaker-capacity="a300" aria-pressed="false" data-text="breakerA300Btn">300–399A · 22 ر.س</button>
-              <button type="button" class="seg-btn" data-breaker-capacity="a400" aria-pressed="false" data-text="breakerA400Btn">400A · 25 ر.س</button>
-              <button type="button" class="seg-btn" data-breaker-capacity="gt400" aria-pressed="false" data-text="breakerGt400Btn">أكثر من 400A · 30 ر.س</button>
+              <button type="button" class="seg-btn" data-breaker-capacity="lt100" aria-pressed="false" data-text="breakerLt100Btn">أقل من 100A · 70 ر.س</button>
+              <button type="button" class="seg-btn" data-breaker-capacity="a100" aria-pressed="true" data-text="breakerA100Btn">100–199A · 80 ر.س</button>
+              <button type="button" class="seg-btn" data-breaker-capacity="a200" aria-pressed="false" data-text="breakerA200Btn">200–299A · 90 ر.س</button>
+              <button type="button" class="seg-btn" data-breaker-capacity="a300" aria-pressed="false" data-text="breakerA300Btn">300–399A · 100 ر.س</button>
+              <button type="button" class="seg-btn" data-breaker-capacity="a400" aria-pressed="false" data-text="breakerA400Btn">400A · 100 ر.س</button>
+              <button type="button" class="seg-btn" data-breaker-capacity="gt400" aria-pressed="false" data-text="breakerGt400Btn">أكثر من 400A · 100 ر.س</button>
             </div>
           </div>
         </section>
@@ -231,7 +239,7 @@
     </button>
 
     <section class="help-section">
-      <h3 data-text="rulesHeading">تعرفة الكهرباء السكنية الرسمية (SEC / SERA 2026) ومعادلة التناسب</h3>
+      <h3 data-text="rulesHeading">تعرفة الكهرباء السكنية الرسمية (SEC / SERA 2027 و 2026) ومعادلة التناسب</h3>
       <p data-text="rulesBody"></p>
     </section>
 
@@ -272,7 +280,7 @@
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">المزيد من تطبيقات TaiOne ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sa-electricity&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">الإبلاغ عن مشكلة أو اقتراح</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+        <a href="./LICENSE" dir="ltr">© 2026–2027 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>

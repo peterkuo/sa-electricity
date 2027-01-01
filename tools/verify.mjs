@@ -60,17 +60,70 @@ test('(A) class SA region UI: ar (primary RTL) + en (LTR) locales, complete labe
   assert.equal(detectLanguage([], 'de-DE'), 'ar');
 });
 
-test('Saudi SEC 2026 residential tariff, 30-day pro-rata scaling, breaker meter fees, 15% VAT & R266 guardrails', () => {
+test('Saudi SEC 2027 active & 2026 historical residential tariffs, 30-day pro-rata scaling, Fixed Tariff, 15% VAT & R266 guardrails', () => {
   assert.equal(LAW_META.region, 'SA');
   assert.equal(LAW_META.jurisdiction, 'SA-National');
+  assert.equal(LAW_META.taxYear, 2027);
   assert.equal(LAW_META.timeZone, 'Asia/Riyadh');
-  assert.equal(LAW_META.reviewDue, '2027-01-01');
-  assert.equal(isLawReviewDue(new Date('2026-12-30T12:00:00Z')), false);
-  assert.equal(isLawReviewDue(new Date('2027-01-01T12:00:00Z')), true);
+  assert.equal(LAW_META.reviewDue, '2028-01-01');
+  assert.equal(isLawReviewDue(new Date('2027-01-01T12:00:00Z')), false);
+  assert.equal(isLawReviewDue(new Date('2028-01-01T12:00:00Z')), true);
 
-  // Default Family Spring: 4,200 kWh, 30d, 100-199A (SAR 15)
-  const def = computeSecBill({});
+  // Pre-window date (< 2026-01-01) must return notApplicable (no silent 2026 fallback)
+  const preWin = computeSecBill({}, { evaluationDate: '2025-12-31' });
+  assert.equal(preWin.ok, false);
+  assert.equal(preWin.actionsAllowed, false);
+  assert.equal(preWin.status, 'notApplicable');
+
+  // Active 2027 Default Family Spring: 4,200 kWh, 30d, 100-199A (SAR 80 Fixed Tariff)
+  const def2027 = computeSecBill({}, { evaluationDate: '2027-01-01' });
+  assert.equal(def2027.ok, true);
+  assert.equal(def2027.tariffYear, '2027');
+  assert.equal(def2027.tier1RateHalalas, 21);
+  assert.equal(def2027.tier2RateHalalas, 33);
+  assert.equal(def2027.tier1CapKwh, 6000);
+  assert.equal(def2027.tier1Kwh, 4200);
+  assert.equal(def2027.tier2Kwh, 0);
+  assert.equal(def2027.headroomKwh, 1800);
+  assert.equal(def2027.energyChargeHalalas, 88200);
+  assert.equal(def2027.meterFeeHalalas, 8000);
+  assert.equal(def2027.subtotalExclVatHalalas, 96200);
+  assert.equal(def2027.vat15PctHalalas, 14430);
+  assert.equal(def2027.totalBillHalalas, 110630);
+  assert.equal(def2027.plus1000AcImpactWithVatHalalas, 24150);
+
+  // Active 2027 30-day 6,000 -> 6,001 cliff (non-retroactive: +33h)
+  const at6k27 = computeSecBill({ consumptionKwh: '6000', billingDays: '30', breakerCapacity: 'a100' }, { evaluationDate: '2027-01-01' });
+  const over6k27 = computeSecBill({ consumptionKwh: '6001', billingDays: '30', breakerCapacity: 'a100' }, { evaluationDate: '2027-01-01' });
+  assert.equal(at6k27.energyChargeHalalas, 126000);
+  assert.equal(at6k27.totalBillHalalas, 154100);
+  assert.equal(over6k27.energyChargeHalalas, 126033);
+  assert.equal(over6k27.totalBillHalalas, 154138);
+  assert.equal(over6k27.inTier2, true);
+
+  // Active 2027 unified >=300A Fixed Tariff (SAR 100 for a300, a400, gt400)
+  for (const cap of ['a300', 'a400', 'gt400']) {
+    const r = computeSecBill({ consumptionKwh: '9500', billingDays: '30', breakerCapacity: cap }, { evaluationDate: '2027-01-01' });
+    assert.equal(r.monthlyMeterFeeHalalas, 10000);
+    assert.equal(r.totalBillHalalas, 289225);
+  }
+
+  // Active 2027 Pro-rata 28d (cap 5,600) & 33d (cap 6,600) & 0 kWh vacant
+  const d28_27 = computeSecBill({ consumptionKwh: '5800', billingDays: '28', breakerCapacity: 'lt100' }, { evaluationDate: '2027-01-01' });
+  assert.equal(d28_27.tier1CapKwh, 5600);
+  assert.equal(d28_27.meterFeeHalalas, 6533);
+  assert.equal(d28_27.totalBillHalalas, 150343);
+
+  const zero27 = computeSecBill({ consumptionKwh: '0', billingDays: '30', breakerCapacity: 'a100' }, { evaluationDate: '2027-01-01' });
+  assert.equal(zero27.totalBillHalalas, 9200);
+  assert.equal(zero27.effectiveRateTenthsHalala, 0);
+
+  // Historical 2026 Default Family Spring: 4,200 kWh, 30d, 100-199A (SAR 15)
+  const def = computeSecBill({ tariffYear: '2026' });
   assert.equal(def.ok, true);
+  assert.equal(def.tariffYear, '2026');
+  assert.equal(def.tier1RateHalalas, 18);
+  assert.equal(def.tier2RateHalalas, 30);
   assert.equal(def.tier1CapKwh, 6000);
   assert.equal(def.tier1Kwh, 4200);
   assert.equal(def.tier2Kwh, 0);
@@ -82,29 +135,29 @@ test('Saudi SEC 2026 residential tariff, 30-day pro-rata scaling, breaker meter 
   assert.equal(def.totalBillHalalas, 88665);
   assert.equal(def.plus1000AcImpactWithVatHalalas, 20700);
 
-  // 30-day 6,000 -> 6,001 cliff (non-retroactive)
-  const at6k = computeSecBill({ consumptionKwh: '6000', billingDays: '30', breakerCapacity: 'a100' });
-  const over6k = computeSecBill({ consumptionKwh: '6001', billingDays: '30', breakerCapacity: 'a100' });
+  // Historical 2026 30-day 6,000 -> 6,001 cliff (non-retroactive)
+  const at6k = computeSecBill({ consumptionKwh: '6000', billingDays: '30', breakerCapacity: 'a100', tariffYear: '2026' });
+  const over6k = computeSecBill({ consumptionKwh: '6001', billingDays: '30', breakerCapacity: 'a100', tariffYear: '2026' });
   assert.equal(at6k.energyChargeHalalas, 108000);
   assert.equal(over6k.energyChargeHalalas, 108030);
   assert.equal(over6k.inTier2, true);
 
-  // Pro-rata 28d (cap 5,600) & 33d (cap 6,600)
-  const d28 = computeSecBill({ consumptionKwh: '5800', billingDays: '28', breakerCapacity: 'lt100' });
+  // Historical 2026 Pro-rata 28d (cap 5,600) & 33d (cap 6,600)
+  const d28 = computeSecBill({ consumptionKwh: '5800', billingDays: '28', breakerCapacity: 'lt100', tariffYear: '2026' });
   assert.equal(d28.tier1CapKwh, 5600);
   assert.equal(d28.tier2Kwh, 200);
   assert.equal(d28.meterFeeHalalas, 933);
   assert.equal(d28.totalBillHalalas, 123893);
 
-  const d33 = computeSecBill({ consumptionKwh: '6400', billingDays: '33', breakerCapacity: 'a100' });
+  const d33 = computeSecBill({ consumptionKwh: '6400', billingDays: '33', breakerCapacity: 'a100', tariffYear: '2026' });
   assert.equal(d33.tier1CapKwh, 6600);
   assert.equal(d33.inTier2, false);
   assert.equal(d33.headroomKwh, 200);
   assert.equal(d33.meterFeeHalalas, 1650);
   assert.equal(d33.plus1000AcImpactWithVatHalalas, 31740);
 
-  // Zero kWh edge case
-  const zero = computeSecBill({ consumptionKwh: '0', billingDays: '30', breakerCapacity: 'a100' });
+  // Historical 2026 Zero kWh edge case
+  const zero = computeSecBill({ consumptionKwh: '0', billingDays: '30', breakerCapacity: 'a100', tariffYear: '2026' });
   assert.equal(zero.ok, true);
   assert.equal(zero.totalBillHalalas, 1725);
   assert.equal(zero.effectiveRateTenthsHalala, 0);
@@ -116,13 +169,15 @@ test('Saudi SEC 2026 residential tariff, 30-day pro-rata scaling, breaker meter 
   assert.equal(parseStrictQuantityInt('4200.5', { min: 0, max: 50000 }).ok, false);
 
   // RTL/Bidi isolation helpers
-  assert.equal(isolateLtr('SAR 886.65', 'ar'), '\u2066SAR 886.65\u2069');
-  assert.equal(formatMoneyBidi(20700, 'ar', { signed: true }), '\u2066+SAR 207.00\u2069');
-  assert.equal(fmtSarHalalas(88665), 'SAR 886.65');
+  assert.equal(isolateLtr('SAR 1,106.30', 'ar'), '\u2066SAR 1,106.30\u2069');
+  assert.equal(formatMoneyBidi(24150, 'ar', { signed: true }), '\u2066+SAR 241.50\u2069');
+  assert.equal(fmtSarHalalas(110630), 'SAR 1,106.30');
 
-  // Hash round-trip
+  // Hash round-trip (default 2027 omits yr; historical 2026 preserves yr=2026)
   const hash = encodeScenarioHash(PRESET_SCENARIOS.summerAc);
   assert.deepEqual(parseScenarioHash(hash), { consumptionKwh: 6500, billingDays: 30, breakerCapacity: 'a200' });
+  const hash26 = encodeScenarioHash({ ...PRESET_SCENARIOS.summerAc, tariffYear: '2026' });
+  assert.deepEqual(parseScenarioHash(hash26), { consumptionKwh: 6500, billingDays: 30, breakerCapacity: 'a200', tariffYear: '2026' });
 
   // R266 guardrail: DERIVED_OUTPUT_IDS includes traceRuleVal and all sub-metrics
   assert.ok(DERIVED_OUTPUT_IDS.includes('traceRuleVal'));
@@ -135,16 +190,17 @@ test('Saudi SEC 2026 residential tariff, 30-day pro-rata scaling, breaker meter 
     { consumptionKwh: 50001 },
     { consumptionKwh: 1.5 },
     { billingDays: 24 },
-    { breakerCapacity: 'invalid' }
+    { breakerCapacity: 'invalid' },
+    { tariffYear: '2025' }
   ]) {
     const r = computeSecBill(bad);
     assert.equal(r.ok, false, 'Expected rejection for ' + JSON.stringify(bad));
     assert.equal(r.actionsAllowed, false, 'Expected actionsAllowed=false for ' + JSON.stringify(bad));
   }
 
-  // P2-01 regression: exact counterfactual VAT-inclusive bill difference for 5,999 -> 6,999 kWh (SAR 344.87)
-  const at5999 = computeSecBill({ consumptionKwh: 5999, billingDays: 30, breakerCapacity: 'a100' });
-  const at6999 = computeSecBill({ consumptionKwh: 6999, billingDays: 30, breakerCapacity: 'a100' });
+  // P2-01 regression: exact counterfactual VAT-inclusive bill difference for 5,999 -> 6,999 kWh (2026: SAR 344.87)
+  const at5999 = computeSecBill({ consumptionKwh: 5999, billingDays: 30, breakerCapacity: 'a100', tariffYear: '2026' });
+  const at6999 = computeSecBill({ consumptionKwh: 6999, billingDays: 30, breakerCapacity: 'a100', tariffYear: '2026' });
   assert.equal(at5999.ok, true);
   assert.equal(at5999.totalBillHalalas, 125904);
   assert.equal(at6999.totalBillHalalas, 160391);

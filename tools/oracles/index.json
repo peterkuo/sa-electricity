@@ -42,7 +42,8 @@
         "100–<200A breaker meter fee = 1,500 halalas (SAR 15.00); pre-VAT subtotal = 77,100 halalas (SAR 771.00)",
         "15% ZATCA VAT = 77,100 * 15 / 100 = 11,565 halalas (SAR 115.65); Total = 88,665 halalas (SAR 886.65)",
         "Next +1,000 kWh (4,200 -> 5,200 kWh) all in Tier 1 -> 1,000 * 18 * 1.15 = 20,700 halalas (SAR 207.00)"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-02-APT-WINTER-1800KWH-30D-LT100A",
@@ -74,7 +75,8 @@
       },
       "derivation": [
         "1,800 * 18 = 32,400 + 1,000 (<100A meter) = 33,400; 15% VAT = 5,010; Total = 38,410 halalas (SAR 384.10)"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-03-SUMMER-AC-6500KWH-30D-200A",
@@ -108,7 +110,8 @@
       "derivation": [
         "6,000 * 18 = 108,000 + 500 * 30 = 15,000 -> 123,000 + 2,100 (200A meter) = 125,100; 15% VAT = 18,765; Total = 143,865 halalas (SAR 1,438.65)",
         "Next +1,000 kWh all in Tier 2 -> 1,000 * 30 * 1.15 = 34,500 halalas (SAR 345.00)"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-04-VILLA-PEAK-9500KWH-30D-300A",
@@ -140,7 +143,8 @@
       },
       "derivation": [
         "6,000 * 18 + 3,500 * 30 = 213,000 + 2,200 (300A meter) = 215,200; 15% VAT = 32,280; Total = 247,480 halalas (SAR 2,474.80)"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-05-BOUNDARY-AT-6000KWH-30D",
@@ -169,7 +173,8 @@
       },
       "derivation": [
         "Exact Tier 1 ceiling: 6,000 * 18 = 108,000 + 1,500 = 109,500; VAT = 16,425; Total = 125,925 halalas (SAR 1,259.25). Any extra kWh is Tier 2 -> +1,000 kWh = 34,500 halalas."
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-06-BOUNDARY-AFTER-6001KWH-30D",
@@ -198,7 +203,8 @@
       },
       "derivation": [
         "1 kWh into Tier 2 adds 30 halalas (not retroactive): 108,030 + 1,500 = 109,530; 15% VAT = round_half_up(16,429.5) = 16,430; Total = 125,960 halalas"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-07-STRADDLE-CLIFF-5500KWH-PLUS1000AC",
@@ -222,7 +228,8 @@
       },
       "derivation": [
         "At 5,500 kWh, +1,000 kWh spans 500 kWh @ 18h (9,000) + 500 kWh @ 30h (15,000) = 24,000 * 1.15 = 27,600 halalas (SAR 276.00)"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-08-PRORATA-SHORT-28D-5800KWH-LT100A",
@@ -253,7 +260,8 @@
       },
       "derivation": [
         "28-day pro-rata Tier 1 cap = 200 * 28 = 5,600 kWh -> 5,600*18 + 200*30 = 106,800; meter = round_half_up(1000*28/30) = 933; sub = 107,733; VAT = round_half_up(16,159.95) = 16,160; Total = 123,893"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-09-PRORATA-LONG-33D-6400KWH-100A",
@@ -283,7 +291,8 @@
       },
       "derivation": [
         "33-day pro-rata cap = 200 * 33 = 6,600 kWh -> 6,400 kWh stays in Tier 1 (headroom 200 kWh); meter = 1500*33/30 = 1,650; VAT = round_half_up(17,527.5) = 17,528; Total = 134,378; +1,000 kWh = (200*18+800*30)*1.15 = 31,740"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-10-PRORATA-MIN-25D-5000KWH",
@@ -312,7 +321,8 @@
       },
       "derivation": [
         "25-day cap = 5,000 kWh; energy = 90,000; meter = 1500*25/30 = 1,250; sub = 91,250; VAT = round_half_up(13,687.5) = 13,688; Total = 104,938"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-11-PRORATA-MAX-35D-7001KWH",
@@ -340,7 +350,8 @@
       },
       "derivation": [
         "35-day cap = 7,000 kWh; 7,000*18 + 1*30 = 126,030; meter = 1500*35/30 = 1,750; sub = 127,780; VAT = 19,167; Total = 146,947"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-12-BREAKER-400A-EXACT-25SAR",
@@ -365,7 +376,8 @@
       },
       "derivation": [
         "3,000 * 18 = 54,000 + 2,500 (400A meter) = 56,500; VAT = 8,475; Total = 64,975 halalas (SAR 649.75)"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-13-BREAKER-GT400A-30SAR",
@@ -392,7 +404,8 @@
       },
       "derivation": [
         "6,000 * 18 + 6,000 * 30 = 288,000 + 3,000 (>400A meter) = 291,000; VAT = 43,650; Total = 334,650 halalas (SAR 3,346.50)"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-14-ZERO-KWH-VACANT-HOME-EDGE",
@@ -424,7 +437,8 @@
       },
       "derivation": [
         "0 kWh vacant property: energy = 0, meter = 1,500, VAT = 225, Total = 1,725 halalas (SAR 17.25); effectiveRate = 0 (safe zero-division guard)"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-15-HIGH-ESTATE-50000KWH-MAX",
@@ -452,7 +466,8 @@
       },
       "derivation": [
         "Max 50,000 kWh: 6,000*18 + 44,000*30 = 1,428,000 + 3,000 = 1,431,000; 15% VAT = 214,650; Total = 1,645,650 halalas (SAR 16,456.50)"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-16-PRORATA-31D-200A-HALF-UP-CHECK",
@@ -482,7 +497,8 @@
       },
       "derivation": [
         "31-day cap = 6,200 kWh; 6,200*18 = 111,600; meter = 2100*31/30 = 2,170; sub = 113,770; VAT = round_half_up(17,065.5) = 17,066; Total = 130,836 halalas"
-      ]
+      ],
+      "evaluationDate": "2026-06-15"
     },
     {
       "id": "SA-SEC-17-COUNTERFACTUAL-AC-5999KWH-EXACT-DIFF",
@@ -515,6 +531,278 @@
         "Base 5,999 kWh: 107,982 + 1,500 = 109,482; 15% VAT = round_half_up(16,422.3) = 16,422; Total = 125,904 (SAR 1,259.04)",
         "Counterfactual 6,999 kWh: (6,000*18 + 999*30) + 1,500 = 139,470; 15% VAT = round_half_up(20,920.5) = 20,921; Total = 160,391 (SAR 1,603.91)",
         "Exact counterfactual difference = 160,391 - 125,904 = 34,487 halalas (SAR 344.87, zero 1-halala rounding drift)"
+      ],
+      "evaluationDate": "2026-06-15"
+    },
+    {
+      "id": "SA-SEC-2027-01-DEFAULT-FAMILY-SPRING-4200KWH-30D-100A",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-sec-res-2027",
+      "evaluationDate": "2027-01-01",
+      "sourceRefs": [
+        "UmmAlQura-SERA-5-71-2026",
+        "SEC-Residential-Tariff-2027",
+        "ZATCA-VAT-15Pct"
+      ],
+      "input": {
+        "consumptionKwh": "4200",
+        "billingDays": "30",
+        "breakerCapacity": "a100"
+      },
+      "expected": {
+        "tier1CapKwh": "6000",
+        "tier1Kwh": "4200",
+        "tier2Kwh": "0",
+        "headroomKwh": "1800",
+        "inTier2": false,
+        "tier1ChargeHalalas": "88200",
+        "tier2ChargeHalalas": "0",
+        "energyChargeHalalas": "88200",
+        "monthlyMeterFeeHalalas": "8000",
+        "meterFeeHalalas": "8000",
+        "subtotalExclVatHalalas": "96200",
+        "vat15PctHalalas": "14430",
+        "totalBillHalalas": "110630",
+        "dailyAvgHalalas": "3688",
+        "normalized30dBillHalalas": "110630",
+        "annualProjectedHalalas": "1327560",
+        "effectiveRateTenthsHalala": "263",
+        "plus1000AcImpactWithVatHalalas": "24150"
+      },
+      "derivation": [
+        "2027 active tariff (effective 2027-01-01): 4,200 kWh * 21 halalas = 88,200 halalas (SAR 882.00)",
+        "100-<200A Fixed Monthly Tariff = 8,000 halalas (SAR 80.00); pre-VAT subtotal = 96,200 halalas",
+        "15% ZATCA VAT = 96,200 * 15 / 100 = 14,430 halalas; Total = 110,630 halalas (SAR 1,106.30)",
+        "+1,000 kWh (all Tier 1 @ 21h) = 21,000 * 1.15 = 24,150 halalas (SAR 241.50)"
+      ]
+    },
+    {
+      "id": "SA-SEC-2027-02-BOUNDARY-AT-6000KWH-30D-100A",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-sec-res-2027",
+      "evaluationDate": "2027-01-01",
+      "sourceRefs": [
+        "UmmAlQura-SERA-5-71-2026",
+        "SEC-Residential-Tariff-2027"
+      ],
+      "input": {
+        "consumptionKwh": "6000",
+        "billingDays": "30",
+        "breakerCapacity": "a100"
+      },
+      "expected": {
+        "tier1Kwh": "6000",
+        "tier2Kwh": "0",
+        "headroomKwh": "0",
+        "inTier2": false,
+        "energyChargeHalalas": "126000",
+        "meterFeeHalalas": "8000",
+        "subtotalExclVatHalalas": "134000",
+        "vat15PctHalalas": "20100",
+        "totalBillHalalas": "154100",
+        "plus1000AcImpactWithVatHalalas": "37950"
+      },
+      "derivation": [
+        "6,000 * 21 = 126,000 + 8,000 (100A Fixed Tariff) = 134,000; 15% VAT = 20,100; Total = 154,100 halalas (SAR 1,541.00)",
+        "Next +1,000 kWh all in Tier 2 @ 33h = 33,000 * 1.15 = 37,950 halalas (SAR 379.50)"
+      ]
+    },
+    {
+      "id": "SA-SEC-2027-03-BOUNDARY-AFTER-6001KWH-30D-100A",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-sec-res-2027",
+      "evaluationDate": "2027-01-01",
+      "sourceRefs": [
+        "UmmAlQura-SERA-5-71-2026",
+        "SEC-Residential-Tariff-2027"
+      ],
+      "input": {
+        "consumptionKwh": "6001",
+        "billingDays": "30",
+        "breakerCapacity": "a100"
+      },
+      "expected": {
+        "tier1Kwh": "6000",
+        "tier2Kwh": "1",
+        "headroomKwh": "0",
+        "inTier2": true,
+        "tier1ChargeHalalas": "126000",
+        "tier2ChargeHalalas": "33",
+        "energyChargeHalalas": "126033",
+        "subtotalExclVatHalalas": "134033",
+        "vat15PctHalalas": "20105",
+        "totalBillHalalas": "154138"
+      },
+      "derivation": [
+        "1 kWh above 6,000 adds 33 halalas (marginal only): 126,033 + 8,000 = 134,033; VAT = round_half_up(20,104.95) = 20,105; Total = 154,138 halalas (SAR 1,541.38)"
+      ]
+    },
+    {
+      "id": "SA-SEC-2027-04-SUMMER-AC-6500KWH-30D-200A",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-sec-res-2027",
+      "evaluationDate": "2027-01-01",
+      "sourceRefs": [
+        "UmmAlQura-SERA-5-71-2026",
+        "SEC-Residential-Tariff-2027"
+      ],
+      "input": {
+        "consumptionKwh": "6500",
+        "billingDays": "30",
+        "breakerCapacity": "a200"
+      },
+      "expected": {
+        "tier1Kwh": "6000",
+        "tier2Kwh": "500",
+        "inTier2": true,
+        "tier1ChargeHalalas": "126000",
+        "tier2ChargeHalalas": "16500",
+        "energyChargeHalalas": "142500",
+        "monthlyMeterFeeHalalas": "9000",
+        "meterFeeHalalas": "9000",
+        "subtotalExclVatHalalas": "151500",
+        "vat15PctHalalas": "22725",
+        "totalBillHalalas": "174225",
+        "plus1000AcImpactWithVatHalalas": "37950"
+      },
+      "derivation": [
+        "6,000 * 21 + 500 * 33 = 142,500 + 9,000 (200A Fixed Tariff) = 151,500; VAT = 22,725; Total = 174,225 halalas (SAR 1,742.25)"
+      ]
+    },
+    {
+      "id": "SA-SEC-2027-05-VILLA-PEAK-9500KWH-30D-UNIFIED-300A",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-sec-res-2027",
+      "evaluationDate": "2027-01-01",
+      "sourceRefs": [
+        "UmmAlQura-SERA-5-71-2026",
+        "SEC-Residential-Tariff-2027"
+      ],
+      "input": {
+        "consumptionKwh": "9500",
+        "billingDays": "30",
+        "breakerCapacity": "a300"
+      },
+      "expected": {
+        "tier1Kwh": "6000",
+        "tier2Kwh": "3500",
+        "inTier2": true,
+        "tier1ChargeHalalas": "126000",
+        "tier2ChargeHalalas": "115500",
+        "energyChargeHalalas": "241500",
+        "monthlyMeterFeeHalalas": "10000",
+        "meterFeeHalalas": "10000",
+        "subtotalExclVatHalalas": "251500",
+        "vat15PctHalalas": "37725",
+        "totalBillHalalas": "289225",
+        "plus1000AcImpactWithVatHalalas": "37950"
+      },
+      "derivation": [
+        "6,000 * 21 + 3,500 * 33 = 241,500 + 10,000 (>=300A unified Fixed Tariff) = 251,500; VAT = 37,725; Total = 289,225 halalas (SAR 2,892.25)"
+      ]
+    },
+    {
+      "id": "SA-SEC-2027-06-PRORATA-SHORT-28D-5800KWH-LT100A",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-sec-res-2027",
+      "evaluationDate": "2027-01-01",
+      "sourceRefs": [
+        "UmmAlQura-SERA-5-71-2026",
+        "SEC-30Day-ProRata-Rule"
+      ],
+      "input": {
+        "consumptionKwh": "5800",
+        "billingDays": "28",
+        "breakerCapacity": "lt100"
+      },
+      "expected": {
+        "tier1CapKwh": "5600",
+        "tier1Kwh": "5600",
+        "tier2Kwh": "200",
+        "inTier2": true,
+        "tier1ChargeHalalas": "117600",
+        "tier2ChargeHalalas": "6600",
+        "energyChargeHalalas": "124200",
+        "monthlyMeterFeeHalalas": "7000",
+        "meterFeeHalalas": "6533",
+        "subtotalExclVatHalalas": "130733",
+        "vat15PctHalalas": "19610",
+        "totalBillHalalas": "150343"
+      },
+      "derivation": [
+        "28-day cap = 5,600 kWh -> 5,600*21 + 200*33 = 124,200; Fixed = round_half_up(7000*28/30) = 6,533; sub = 130,733; VAT = round_half_up(19,609.95) = 19,610; Total = 150,343 halalas (SAR 1,503.43)"
+      ]
+    },
+    {
+      "id": "SA-SEC-2027-07-PRORATA-LONG-33D-6400KWH-100A",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-sec-res-2027",
+      "evaluationDate": "2027-01-01",
+      "sourceRefs": [
+        "UmmAlQura-SERA-5-71-2026",
+        "SEC-30Day-ProRata-Rule"
+      ],
+      "input": {
+        "consumptionKwh": "6400",
+        "billingDays": "33",
+        "breakerCapacity": "a100"
+      },
+      "expected": {
+        "tier1CapKwh": "6600",
+        "tier1Kwh": "6400",
+        "tier2Kwh": "0",
+        "headroomKwh": "200",
+        "inTier2": false,
+        "energyChargeHalalas": "134400",
+        "meterFeeHalalas": "8800",
+        "subtotalExclVatHalalas": "143200",
+        "vat15PctHalalas": "21480",
+        "totalBillHalalas": "164680",
+        "plus1000AcImpactWithVatHalalas": "35190"
+      },
+      "derivation": [
+        "33-day cap = 6,600 kWh -> 6,400*21 = 134,400; Fixed = 8000*33/30 = 8,800; sub = 143,200; VAT = 21,480; Total = 164,680; +1,000 kWh = (200*21+800*33)*1.15 = 35,190"
+      ]
+    },
+    {
+      "id": "SA-SEC-2027-08-ZERO-KWH-VACANT-30D-100A",
+      "kind": "zero",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-sec-res-2027",
+      "evaluationDate": "2027-01-01",
+      "sourceRefs": [
+        "UmmAlQura-SERA-5-71-2026",
+        "ZATCA-VAT-15Pct"
+      ],
+      "input": {
+        "consumptionKwh": "0",
+        "billingDays": "30",
+        "breakerCapacity": "a100"
+      },
+      "expected": {
+        "tier1Kwh": "0",
+        "tier2Kwh": "0",
+        "headroomKwh": "6000",
+        "inTier2": false,
+        "energyChargeHalalas": "0",
+        "monthlyMeterFeeHalalas": "8000",
+        "meterFeeHalalas": "8000",
+        "subtotalExclVatHalalas": "8000",
+        "vat15PctHalalas": "1200",
+        "totalBillHalalas": "9200",
+        "effectiveRateTenthsHalala": "0",
+        "energyShareBps": "0",
+        "plus1000AcImpactWithVatHalalas": "24150"
+      },
+      "derivation": [
+        "0 kWh vacant property in 2027: energy = 0, 100A Fixed Tariff = 8,000, 15% VAT = 1,200, Total = 9,200 halalas (SAR 92.00)"
       ]
     }
   ],
@@ -567,12 +855,13 @@
     },
     "fields": {
       "consumptionKwhField": {
-        "basis": "SA-SEC-FIELD-KWH-001: Invalid, negative, fractional, grouped, or >50,000 kWh retracts totalBillHalalas and recovers cleanly",
+        "basis": "SA-SEC-FIELD-KWH-001: Invalid, negative, fractional, grouped, or >50,000 kWh retracts totalBillHalalas and recovers cleanly (2027 active tariff)",
         "field": "consumptionKwh",
         "outputId": "totalBillHalalas",
+        "evaluationDate": "2027-01-01",
         "valid": [
           "4200",
-          88665
+          110630
         ],
         "cases": [
           [
@@ -597,11 +886,11 @@
           ],
           [
             "0",
-            1725
+            9200
           ],
           [
             "6000",
-            125925
+            154100
           ]
         ]
       },
@@ -642,14 +931,148 @@
             "35",
             7000
           ]
-        ]
+        ],
+        "evaluationDate": "2027-01-01"
       }
     },
     "boundaries": {
       "sec30DayCliff6000": {
-        "basis": "SA-SEC-BOUNDARY-6000: SEC 30-day residential tariff transitions from Tier 1 (18 halalas/kWh) to Tier 2 (30 halalas/kWh) above 6,000 kWh",
+        "basis": "SA-SEC-BOUNDARY-6000: SEC 2027 30-day residential tariff transitions from Tier 1 (21 halalas/kWh) to Tier 2 (33 halalas/kWh) above 6,000 kWh",
         "field": "consumptionKwh",
         "outputId": "energyChargeHalalas",
+        "evaluationDate": "2027-01-01",
+        "before": [
+          {
+            "consumptionKwh": "5999",
+            "billingDays": "30"
+          },
+          125979
+        ],
+        "at": [
+          {
+            "consumptionKwh": "6000",
+            "billingDays": "30"
+          },
+          126000
+        ],
+        "after": [
+          {
+            "consumptionKwh": "6001",
+            "billingDays": "30"
+          },
+          126033
+        ]
+      },
+      "sec28DayProRataCliff5600": {
+        "basis": "SA-SEC-BOUNDARY-28D-5600: SEC 2027 28-day pro-rata Tier 1 cap scales to 5,600 kWh (200 * 28)",
+        "field": "consumptionKwh",
+        "outputId": "energyChargeHalalas",
+        "evaluationDate": "2027-01-01",
+        "before": [
+          {
+            "consumptionKwh": "5599",
+            "billingDays": "28"
+          },
+          117579
+        ],
+        "at": [
+          {
+            "consumptionKwh": "5600",
+            "billingDays": "28"
+          },
+          117600
+        ],
+        "after": [
+          {
+            "consumptionKwh": "5601",
+            "billingDays": "28"
+          },
+          117633
+        ]
+      },
+      "sec33DayProRataCliff6600": {
+        "basis": "SA-SEC-BOUNDARY-33D-6600: SEC 2027 33-day pro-rata Tier 1 cap scales to 6,600 kWh (200 * 33)",
+        "field": "consumptionKwh",
+        "outputId": "energyChargeHalalas",
+        "evaluationDate": "2027-01-01",
+        "before": [
+          {
+            "consumptionKwh": "6599",
+            "billingDays": "33"
+          },
+          138579
+        ],
+        "at": [
+          {
+            "consumptionKwh": "6600",
+            "billingDays": "33"
+          },
+          138600
+        ],
+        "after": [
+          {
+            "consumptionKwh": "6601",
+            "billingDays": "33"
+          },
+          138633
+        ]
+      },
+      "secBillingDaysProRataCap": {
+        "basis": "SA-SEC-BOUNDARY-DAYS: Tier 1 cap scales by 200 kWh per billing day (29d=5,800, 30d=6,000, 31d=6,200)",
+        "field": "billingDays",
+        "outputId": "tier1CapKwh",
+        "evaluationDate": "2027-01-01",
+        "before": [
+          {
+            "billingDays": "29"
+          },
+          5800
+        ],
+        "at": [
+          {
+            "billingDays": "30"
+          },
+          6000
+        ],
+        "after": [
+          {
+            "billingDays": "31"
+          },
+          6200
+        ]
+      },
+      "secBreakerFixedTariffStep2027": {
+        "basis": "SA-SEC-BOUNDARY-BREAKER-2027: 2027 Fixed Monthly Tariff steps by breaker Ampere tier (<100A=70 SAR, 100-199A=80 SAR, 200-299A=90 SAR)",
+        "field": "breakerCapacity",
+        "outputId": "meterFeeHalalas",
+        "evaluationDate": "2027-01-01",
+        "before": [
+          {
+            "breakerCapacity": "lt100",
+            "billingDays": "30"
+          },
+          7000
+        ],
+        "at": [
+          {
+            "breakerCapacity": "a100",
+            "billingDays": "30"
+          },
+          8000
+        ],
+        "after": [
+          {
+            "breakerCapacity": "a200",
+            "billingDays": "30"
+          },
+          9000
+        ]
+      },
+      "sec2026HistoricalCliff6000": {
+        "basis": "SA-SEC-BOUNDARY-2026-HIST: Historical 2026 residential tariff retains 18/30 halalas/kWh across 6,000 kWh",
+        "field": "consumptionKwh",
+        "outputId": "energyChargeHalalas",
+        "evaluationDate": "2026-06-15",
         "before": [
           {
             "consumptionKwh": "5999",
@@ -670,107 +1093,6 @@
             "billingDays": "30"
           },
           108030
-        ]
-      },
-      "sec28DayProRataCliff5600": {
-        "basis": "SA-SEC-BOUNDARY-28D-5600: SEC 28-day pro-rata Tier 1 cap scales to 5,600 kWh (200 * 28)",
-        "field": "consumptionKwh",
-        "outputId": "energyChargeHalalas",
-        "before": [
-          {
-            "consumptionKwh": "5599",
-            "billingDays": "28"
-          },
-          100782
-        ],
-        "at": [
-          {
-            "consumptionKwh": "5600",
-            "billingDays": "28"
-          },
-          100800
-        ],
-        "after": [
-          {
-            "consumptionKwh": "5601",
-            "billingDays": "28"
-          },
-          100830
-        ]
-      },
-      "sec33DayProRataCliff6600": {
-        "basis": "SA-SEC-BOUNDARY-33D-6600: SEC 33-day pro-rata Tier 1 cap scales to 6,600 kWh (200 * 33)",
-        "field": "consumptionKwh",
-        "outputId": "energyChargeHalalas",
-        "before": [
-          {
-            "consumptionKwh": "6599",
-            "billingDays": "33"
-          },
-          118782
-        ],
-        "at": [
-          {
-            "consumptionKwh": "6600",
-            "billingDays": "33"
-          },
-          118800
-        ],
-        "after": [
-          {
-            "consumptionKwh": "6601",
-            "billingDays": "33"
-          },
-          118830
-        ]
-      },
-      "secBillingDaysProRataCap": {
-        "basis": "SA-SEC-BOUNDARY-DAYS: Tier 1 cap scales by 200 kWh per billing day (29d=5,800, 30d=6,000, 31d=6,200)",
-        "field": "billingDays",
-        "outputId": "tier1CapKwh",
-        "before": [
-          {
-            "billingDays": "29"
-          },
-          5800
-        ],
-        "at": [
-          {
-            "billingDays": "30"
-          },
-          6000
-        ],
-        "after": [
-          {
-            "billingDays": "31"
-          },
-          6200
-        ]
-      },
-      "secBreakerMeterStep": {
-        "basis": "SA-SEC-BOUNDARY-BREAKER: Monthly meter fixed fee steps by main breaker Ampere tier (<100A=10 SAR, 100-199A=15 SAR, 200-299A=21 SAR)",
-        "field": "breakerCapacity",
-        "outputId": "meterFeeHalalas",
-        "before": [
-          {
-            "breakerCapacity": "lt100",
-            "billingDays": "30"
-          },
-          1000
-        ],
-        "at": [
-          {
-            "breakerCapacity": "a100",
-            "billingDays": "30"
-          },
-          1500
-        ],
-        "after": [
-          {
-            "breakerCapacity": "a200",
-            "billingDays": "30"
-          },
-          2100
         ]
       }
     }
