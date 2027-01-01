@@ -167,7 +167,7 @@
       <div class="controls-col">
         <section class="card controls-card">
           <div class="field">
-            <span class="label" data-text="tariffYearLabel">فترة التعرفة السكنية (للمقارنة والفواتير العابرة للعام)</span>
+            <span class="label" data-text="tariffYearLabel">فترة التعرفة السكنية (دورة كاملة داخل سنة واحدة)</span>
             <div class="tariff-year-grid" role="group">
               <button type="button" class="seg-btn" data-tariff-year="2027" aria-pressed="true" data-text="tariffYear2027Btn">2027 (الحالي · 21/33 هللة)</button>
               <button type="button" class="seg-btn" data-tariff-year="2026" aria-pressed="false" data-text="tariffYear2026Btn">2026 (السابق · 18/30 هللة)</button>
@@ -201,6 +201,14 @@
                 <input size="1" id="billingDaysInput" class="ck-ltr-field" type="text" inputmode="numeric" autocomplete="off" data-min="25" data-max="35" value="30" dir="ltr">
                 <button id="daysUp" type="button" aria-label="+1 day">+1</button>
               </div>
+            </div>
+          </div>
+
+          <div id="shortCycleCauseBox" class="short-cycle-box" hidden>
+            <span class="label" data-text="shortCycleCauseLabel">سبب قِصر الدورة (&lt; 30 يومًا · SERA §36-2-2)</span>
+            <div class="short-cycle-grid" role="group">
+              <button type="button" class="seg-btn" data-short-cycle-cause="nonProvider" aria-pressed="true" data-text="shortCycleCauseNonProviderBtn">خارج إرادة مقدم الخدمة / انتقال (تناسب 200×D)</button>
+              <button type="button" class="seg-btn" data-short-cycle-cause="provider" aria-pressed="false" data-text="shortCycleCauseProviderBtn">بسبب مقدم الخدمة (حماية كاملة 6,000 ك.و.س)</button>
             </div>
           </div>
 

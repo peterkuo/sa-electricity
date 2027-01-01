@@ -15,6 +15,7 @@ const {
   isLawReviewDue,
   BREAKER_TIERS,
   TARIFF_YEARS,
+  SHORT_CYCLE_CAUSES,
   MAX_KWH,
   MIN_DAYS,
   MAX_DAYS,
@@ -90,6 +91,11 @@ if (typeof document !== 'undefined') {
       type: 'enum',
       options: [...TARIFF_YEARS],
       default: DEFAULT_STATE.tariffYear
+    },
+    shortCycleCause: {
+      type: 'enum',
+      options: [...SHORT_CYCLE_CAUSES],
+      default: DEFAULT_STATE.shortCycleCause
     }
   }, {
     normalizeState: normalizeStateRuntime
@@ -148,6 +154,11 @@ if (typeof document !== 'undefined') {
         selector: '[data-tariff-year]',
         datasetKey: 'tariffYear',
         field: 'tariffYear'
+      },
+      {
+        selector: '[data-short-cycle-cause]',
+        datasetKey: 'shortCycleCause',
+        field: 'shortCycleCause'
       }
     ],
     toggles: [],
@@ -200,8 +211,10 @@ if (typeof document !== 'undefined') {
 
       const pill = el('statusPill');
       const banner = el('insightBanner');
+      const shortCycleBox = el('shortCycleCauseBox');
 
       if (!res.ok || (hasDraftError && activeDraftKeys.length > 0)) {
+        if (shortCycleBox) shortCycleBox.hidden = !(Number(state.billingDays) < 30);
         const badInput = res.errorDomId ? el(res.errorDomId) : null;
         const minAttr = badInput?.dataset.min || '0';
         const maxAttr = badInput?.dataset.max || '';
@@ -328,13 +341,21 @@ if (typeof document !== 'undefined') {
         : t.kpiEffRateFmt.replaceAll('{rate}', isolateLtr(fmtHalalasRateFromTenths(res.effectiveRateTenthsHalala), lang));
       el('effRateSub').textContent = is2026 ? t.kpiEffRateSubFmt2026 : t.kpiEffRateSubFmt;
 
-      const baseProRata = (is2026 ? t.proRataHintFmt2026 : t.proRataHintFmt2027)
+      if (shortCycleBox) {
+        shortCycleBox.hidden = !(res.state.billingDays < 30);
+      }
+      let proRataTemplate;
+      if (res.state.billingDays < 30 && res.providerCapProtected) {
+        proRataTemplate = is2026 ? t.proRataHintProviderFmt2026 : t.proRataHintProviderFmt2027;
+      } else if (res.state.billingDays < 30) {
+        proRataTemplate = is2026 ? t.proRataHintNonProviderFmt2026 : t.proRataHintNonProviderFmt2027;
+      } else {
+        proRataTemplate = is2026 ? t.proRataHintFmt2026 : t.proRataHintFmt2027;
+      }
+      el('proRataHintOut').textContent = proRataTemplate
         .replaceAll('{days}', daysStr)
         .replaceAll('{cap}', capStr)
         .replaceAll('{monthly}', monthlyMeterStr);
-      el('proRataHintOut').textContent = res.state.billingDays < 30
-        ? `${baseProRata} · ${t.shortCycleSeraNote}`
-        : baseProRata;
 
       if (res.state.consumptionKwh === 0) {
         banner.dataset.tone = 'ok';
@@ -413,11 +434,15 @@ if (typeof document !== 'undefined') {
     },
     buildCsvRows({ evalResult: res, state, t }) {
       const is2026 = res.tariffYear === '2026';
+      const shortCauseText = state.billingDays < 30
+        ? (res.providerCapProtected ? t.shortCycleCauseProvider : t.shortCycleCauseNonProvider)
+        : t.shortCycleCauseStandard;
       return [
         [{ kind: 'text', value: t.csvColItem }, { kind: 'text', value: t.csvColValue }, { kind: 'text', value: t.csvColUnit }],
         [{ kind: 'text', value: t.csvTariffYear }, { kind: 'text', value: res.tariffYear }, { kind: 'text', value: 'SEC' }],
         [{ kind: 'text', value: t.consumptionKwhLabel }, { kind: 'validated-number', minor: BigInt(state.consumptionKwh), digits: 0 }, { kind: 'text', value: 'kWh' }],
         [{ kind: 'text', value: t.billingDaysLabel }, { kind: 'validated-number', minor: BigInt(state.billingDays), digits: 0 }, { kind: 'text', value: 'days' }],
+        [{ kind: 'text', value: t.csvShortCycleCause }, { kind: 'text', value: shortCauseText }, { kind: 'text', value: 'SERA §36-2-2' }],
         [{ kind: 'text', value: t.csvTier1Cap }, { kind: 'validated-number', minor: BigInt(res.tier1CapKwh), digits: 0 }, { kind: 'text', value: 'kWh' }],
         [{ kind: 'text', value: t.csvTier1ChargeFmt.replaceAll('{r1}', String(res.tier1RateHalalas)) }, { kind: 'validated-number', minor: BigInt(res.tier1ChargeHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
         [{ kind: 'text', value: t.csvTier2ChargeFmt.replaceAll('{r2}', String(res.tier2RateHalalas)) }, { kind: 'validated-number', minor: BigInt(res.tier2ChargeHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
@@ -453,7 +478,7 @@ if (typeof document !== 'undefined') {
       if (!preset) return;
       const curState = workbench.getState ? workbench.getState() : DEFAULT_STATE;
       workbench.applyExternalState(
-        { ...preset, tariffYear: curState.tariffYear || DEFAULT_STATE.tariffYear },
+        { ...preset, tariffYear: curState.tariffYear || DEFAULT_STATE.tariffYear, shortCycleCause: DEFAULT_STATE.shortCycleCause },
         { persist: true, pushToHistory: true, historyLabel: `preset-${key}` }
       );
     };

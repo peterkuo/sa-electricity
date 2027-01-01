@@ -468,10 +468,28 @@ button:disabled { opacity: 0.48; cursor: not-allowed }
   border-color: #b7cec5;
 }
 
-.tariff-year-grid {
+.tariff-year-grid,
+.short-cycle-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
+}
+
+.short-cycle-box {
+  padding: 9px 10px;
+  border-radius: 11px;
+  background: var(--warn-soft);
+  border: 1px solid #ead8b8;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.short-cycle-box > .label {
+  color: var(--warn);
+}
+.short-cycle-box .seg-btn:not([aria-pressed="true"]) {
+  background: var(--surface);
+  border-color: #e3cca3;
 }
 
 .num-grid {

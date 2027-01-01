@@ -482,10 +482,28 @@ button:disabled { opacity: 0.48; cursor: not-allowed }
   border-color: #b7cec5;
 }
 
-.tariff-year-grid {
+.tariff-year-grid,
+.short-cycle-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
+}
+
+.short-cycle-box {
+  padding: 9px 10px;
+  border-radius: 11px;
+  background: var(--warn-soft);
+  border: 1px solid #ead8b8;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.short-cycle-box > .label {
+  color: var(--warn);
+}
+.short-cycle-box .seg-btn:not([aria-pressed="true"]) {
+  background: var(--surface);
+  border-color: #e3cca3;
 }
 
 .num-grid {
@@ -992,7 +1010,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
       <div class="controls-col">
         <section class="card controls-card">
           <div class="field">
-            <span class="label" data-text="tariffYearLabel">فترة التعرفة السكنية (للمقارنة والفواتير العابرة للعام)</span>
+            <span class="label" data-text="tariffYearLabel">فترة التعرفة السكنية (دورة كاملة داخل سنة واحدة)</span>
             <div class="tariff-year-grid" role="group">
               <button type="button" class="seg-btn" data-tariff-year="2027" aria-pressed="true" data-text="tariffYear2027Btn">2027 (الحالي · 21/33 هللة)</button>
               <button type="button" class="seg-btn" data-tariff-year="2026" aria-pressed="false" data-text="tariffYear2026Btn">2026 (السابق · 18/30 هللة)</button>
@@ -1026,6 +1044,14 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
                 <input size="1" id="billingDaysInput" class="ck-ltr-field" type="text" inputmode="numeric" autocomplete="off" data-min="25" data-max="35" value="30" dir="ltr">
                 <button id="daysUp" type="button" aria-label="+1 day">+1</button>
               </div>
+            </div>
+          </div>
+
+          <div id="shortCycleCauseBox" class="short-cycle-box" hidden>
+            <span class="label" data-text="shortCycleCauseLabel">سبب قِصر الدورة (&lt; 30 يومًا · SERA §36-2-2)</span>
+            <div class="short-cycle-grid" role="group">
+              <button type="button" class="seg-btn" data-short-cycle-cause="nonProvider" aria-pressed="true" data-text="shortCycleCauseNonProviderBtn">خارج إرادة مقدم الخدمة / انتقال (تناسب 200×D)</button>
+              <button type="button" class="seg-btn" data-short-cycle-cause="provider" aria-pressed="false" data-text="shortCycleCauseProviderBtn">بسبب مقدم الخدمة (حماية كاملة 6,000 ك.و.س)</button>
             </div>
           </div>
 
@@ -1185,9 +1211,15 @@ const messages = {
     "insightZeroFmt2026": "استهلاك 0 ك.و.س (منزل شاغر · 2026): تدفع رسوم خدمة العداد النسبية فقط ({meter}) + ضريبة 15% ({vat}) = {total}. لديك كامل رصيد الشريحة الأولى ({cap} ك.و.س).",
     "insightTier1Fmt": "أنت ضمن الشريحة الأولى ({r1} هللة/ك.و.س) مع هامش أمان {headroom} ك.و.س قبل الوصول لحد {cap} ك.و.س لدورة {days} يوم. إضافة 1,000 ك.و.س للتكييف ستزيد الفاتورة بمقدار {acImpact}.",
     "insightTier2Fmt": "تنبيه الصيف: تجاوزت حد الشريحة الأولى ({cap} ك.و.س) بمقدار {over} ك.و.س تُحسب بـ {r2} هللة/ك.و.س (الشريحة 1 تبقى بـ {r1} هللة). كل +1,000 ك.و.س إضافية للتكييف تكلّف {acImpact} شامل الضريبة.",
-    "tariffYearLabel": "فترة التعرفة السكنية (للمقارنة والفواتير العابرة للعام)",
+    "tariffYearLabel": "فترة التعرفة السكنية (دورة كاملة داخل سنة واحدة)",
     "tariffYear2027Btn": "2027 (الحالي · 21/33 هللة)",
     "tariffYear2026Btn": "2026 (السابق · 18/30 هللة)",
+    "shortCycleCauseLabel": "سبب قِصر الدورة (< 30 يومًا · SERA §36-2-2)",
+    "shortCycleCauseNonProviderBtn": "خارج إرادة مقدم الخدمة / انتقال (تناسب 200×D)",
+    "shortCycleCauseProviderBtn": "بسبب مقدم الخدمة (حماية كاملة 6,000 ك.و.س)",
+    "shortCycleCauseNonProvider": "خارج إرادة مقدم الخدمة / انتقال (تناسب 200×D · §36-2-2 B/C)",
+    "shortCycleCauseProvider": "بسبب مقدم الخدمة (حماية كاملة 6,000 ك.و.س · §36-2-2 A)",
+    "shortCycleCauseStandard": "دورة قياسية / ممتدة (≥ 30 يومًا · 200×D)",
     "presetLabel": "سيناريوهات منزلية سريعة في السعودية",
     "presetAptWinter": "شقة شتاء · 1,800",
     "presetFamilySpring": "عائلة ربيع · 4,200",
@@ -1195,9 +1227,12 @@ const messages = {
     "presetVillaPeak": "فيلا ذروة · 9,500",
     "consumptionKwhLabel": "استهلاك الكهرباء (ك.و.س)",
     "billingDaysLabel": "أيام دورة الفاتورة (25–35 يوم)",
-    "proRataHintFmt2027": "تُحتسب الشريحة 1 نسبيًا: 200 ك.و.س × {days} يوم = {cap} ك.و.س · التعريفة الثابتة = {monthly} × {days}/30",
-    "proRataHintFmt2026": "تُحتسب الشريحة 1 نسبيًا: 200 ك.و.س × {days} يوم = {cap} ك.و.س · رسوم العداد (2026) = {monthly} × {days}/30",
-    "shortCycleSeraNote": "تنبيه دليل الخدمة الكهربائية (SERA §36-2-2): إذا كانت الدورة أقل من 30 يومًا بسبب مقدم الخدمة، يحتفظ المستهلك بكامل حد الشريحة 1 (6,000 ك.و.س).",
+    "proRataHintFmt2027": "حد الشريحة 1 (≥30 يومًا): 200 ك.و.س × {days} يوم = {cap} ك.و.س · التعريفة الثابتة (§36-2-4) = {monthly} × {days}/30",
+    "proRataHintFmt2026": "حد الشريحة 1 (≥30 يومًا): 200 ك.و.س × {days} يوم = {cap} ك.و.س · رسوم العداد (تقدير نسبي 2026) = {monthly} × {days}/30",
+    "proRataHintNonProviderFmt2027": "دورة قصيرة خارج إرادة مقدم الخدمة (§36-2-2 B/C): الشريحة 1 = 200 × {days} = {cap} ك.و.س · التعريفة الثابتة (§36-2-4) = {monthly} × {days}/30",
+    "proRataHintNonProviderFmt2026": "دورة قصيرة خارج إرادة مقدم الخدمة (§36-2-2 B/C): الشريحة 1 = 200 × {days} = {cap} ك.و.س · رسوم العداد (تقدير نسبي 2026) = {monthly} × {days}/30",
+    "proRataHintProviderFmt2027": "دورة قصيرة بسبب مقدم الخدمة (§36-2-2 A): حماية كاملة للشريحة 1 ({cap} ك.و.س دون تخفيض) · التعريفة الثابتة (§36-2-4) = {monthly} × {days}/30",
+    "proRataHintProviderFmt2026": "دورة قصيرة بسبب مقدم الخدمة (§36-2-2 A): حماية كاملة للشريحة 1 ({cap} ك.و.س دون تخفيض) · رسوم العداد (تقدير نسبي 2026) = {monthly} × {days}/30",
     "breakerLabel": "سعة القاطع الرئيسي (أمبير) — التعريفة الثابتة الشهرية قبل الضريبة",
     "breakerLabel2026": "سعة القاطع الرئيسي (أمبير) — رسوم العداد الشهرية (2026) قبل الضريبة",
     "breakerLt100Btn": "أقل من 100A · 70 ر.س",
@@ -1239,7 +1274,8 @@ const messages = {
     "csvColValue": "القيمة",
     "csvColUnit": "الوحدة",
     "csvTariffYear": "سنة التعرفة",
-    "csvTier1Cap": "حد الشريحة 1 النسبي",
+    "csvShortCycleCause": "قاعدة مدة الدورة",
+    "csvTier1Cap": "حد الشريحة 1",
     "csvTier1ChargeFmt": "تكلفة الشريحة 1 ({r1} هللة)",
     "csvTier2ChargeFmt": "تكلفة الشريحة 2 ({r2} هللة)",
     "csvEnergyTotal": "إجمالي استهلاك الطاقة",
@@ -1251,10 +1287,10 @@ const messages = {
     "csvDailyAvg": "المتوسط اليومي",
     "csvAnnualProj": "التقدير السنوي (360 يوم)",
     "csvAcImpact": "أثر +1,000 ك.و.س إضافية (شامل الضريبة)",
-    "rulesHeading": "تعرفة الكهرباء السكنية الرسمية (SEC / SERA 2027 و 2026) ومعادلة التناسب",
-    "rulesBody": "اعتبارًا من 1 يناير 2027 (قرار مجلس إدارة هيئة تنظيم الكهرباء رقم 5/71/2026 المنشور في جريدة أم القرى)، تُحسب الفاتورة السكنية لدورة 30 يومًا من جزأين: (1) تعريفة الاستهلاك على شريحتين تصاعديتين: 21 هللة/ك.و.س حتى 6,000 ك.و.س و33 هللة/ك.و.س لما زاد دون أثر رجعي؛ (2) التعريفة الثابتة الشهرية (بديلة لرسوم العداد السابقة) حسب سعة القاطع: 70 ر.س (<100A)، 80 ر.س (100–199A)، 90 ر.س (200–299A)، و100 ر.س (300A فأكثر)، وتُحتسب تناسبيًا (D/30) عند اختلاف أيام الدورة. تُضاف ضريبة القيمة المضافة 15% على الإجمالي. للفواتير العابرة للعام (ديسمبر 2026 / يناير 2027) يُفصل الاستهلاك حسب التاريخ (18/30 هللة + رسوم العداد 10–30 ر.س وفق ملحق 5 جدول 3 حتى 31 ديسمبر 2026، وتعرفة 2027 من 1 يناير 2027). وبموجب SERA §36-2-2، إذا قصرت الدورة عن 30 يومًا بسبب مقدم الخدمة يحتفظ المستهلك بكامل 6,000 ك.و.س في الشريحة الأولى.",
-    "scopeHeading": "نطاق الحساب والاستثناءات",
-    "scopeBody": "يشمل التطبيق القطاع السكني فقط في السعودية لعامي 2027 (الحالي) و2026 (السابق) وفق شركة الكهرباء السعودية (se.com.sa) وهيئة تنظيم الكهرباء (sera.gov.sa) وجريدة أم القرى (uqn.gov.sa) وضريبة 15% (zatca.gov.sa). لا يشمل التعرفة التجارية أو التعليمية/الصحية الأهلية أو الحكومية أو الصناعية أو الزراعية أو الخيرية، ولا يشمل دعم حساب المواطن أو الضمان الاجتماعي.",
+    "rulesHeading": "تعرفة الكهرباء السكنية الرسمية (SEC / SERA 2027 و 2026) وقواعد الدورة القصيرة",
+    "rulesBody": "اعتبارًا من 1 يناير 2027 (قرار هيئة تنظيم الكهرباء 5/71/2026 في جريدة أم القرى 4002696 و4002698)، تُحسب الفاتورة السكنية لدورة كاملة (25–35 يومًا) داخل سنة واحدة من جزأين قبل ضريبة 15% (ZATCA): (1) شريحتين تصاعديتين: 21 هللة/ك.و.س حتى 6,000 ك.و.س/30 يومًا و33 هللة/ك.و.س لما زاد دون أثر رجعي؛ (2) التعريفة الثابتة الشهرية حسب سعة القاطع: 70 ر.س (<100A)، 80 ر.س (100–199A)، 90 ر.س (200–299A)، و100 ر.س (300A فأكثر)، وتُحتسب تناسبيًا (D/30) بموجب §36-2-4 عند اختلاف الأيام. إذا قصرت الدورة عن 30 يومًا (SERA §36-2-2 A–C): فإذا كان السبب مقدم الخدمة يحتفظ المستهلك بكامل 6,000 ك.و.س في الشريحة الأولى، أما إذا كان خارج إرادة مقدم الخدمة (كالانتقال) فيُخفض الحد إلى 200×D ك.و.س. وللمقارنة بدورة كاملة داخل 2026: 18/30 هللة ورسوم العداد (ملحق 5 جدول 3: 10–30 ر.س، حيث 400A = 25 ر.س وأكثر من 400A = 30 ر.س).",
+    "scopeHeading": "نطاق الحساب والاستثناءات (الفواتير العابرة للعام غير مشمولة)",
+    "scopeBody": "يقتصر التطبيق على حساب فاتورة دورة كاملة (25–35 يومًا) داخل سنة واحدة فقط (2027 الحالي أو 2026 السابق) لعداد سكني واحد (≥20A) في السعودية. الفواتير الانتقالية العابرة للعام (الممتدة بين 31 ديسمبر 2026 و1 يناير 2027) خارج نطاق هذه الأداة ولا يمكن التحقق منها بتبديل السنة (إذ تفصل SEC الاستهلاك حسب تاريخ الاستهلاك وقد تجمع الفاتورة الانتقالية بين رسوم العداد القديمة والتعريفة الثابتة الجديدة وفق أسئلة SEC الشائعة CT2/FAQs). التواريخ خارج 2026–2027 تُرفض تلقائيًا. كما لا يشمل التطبيق القطاعات التجارية أو التعليمية/الصحية الأهلية أو الحكومية أو الصناعية أو الزراعية أو الخيرية أو دعم حساب المواطن.",
     "disclaimerHeading": "إخلاء المسؤولية والخصوصية المحلية",
     "disclaimerBody": "تتم جميع الحسابات محليًا 100% داخل متصفحك باستخدام أعداد صحيحة دقيقة (BigInt) دون إرسال أي بيانات لخوادم خارجية. زر المشاركة يشارك رابط التطبيق فقط افتراضيًا ما لم تختر تضمين أرقامك صراحةً.",
     "checkUpdate": "التحقق من التحديثات والتثبيت",
@@ -1345,9 +1381,15 @@ const messages = {
     "insightZeroFmt2026": "0 kWh vacant property (2026): only the pro-rated meter service fee ({meter}) + 15% VAT ({vat}) = {total} applies. Full Tier 1 allowance ({cap} kWh) remains.",
     "insightTier1Fmt": "Inside Tier 1 ({r1} halalas/kWh) with {headroom} kWh headroom below your {days}-day cap ({cap} kWh). Adding +1,000 kWh of Summer AC raises this bill by {acImpact} incl. VAT.",
     "insightTier2Fmt": "Summer Tier 2 alert: {over} kWh exceeds your {cap} kWh pro-rata cap and is billed at {r2} halalas/kWh (first {cap} kWh stays at {r1}h). Each extra +1,000 kWh of AC adds {acImpact} incl. 15% VAT.",
-    "tariffYearLabel": "Residential Tariff Period (Active 2027 vs. Historical 2026)",
+    "tariffYearLabel": "Residential Tariff Period (Single-Year Full Cycle: 2027 vs. 2026)",
     "tariffYear2027Btn": "2027 (Active · 21/33h)",
     "tariffYear2026Btn": "2026 (Historical · 18/30h)",
+    "shortCycleCauseLabel": "Short-Cycle (< 30d) Cause (SERA §36-2-2 A–C)",
+    "shortCycleCauseNonProviderBtn": "Beyond Provider / Move-in·out (200×D)",
+    "shortCycleCauseProviderBtn": "Provider-Caused (Full 6,000 kWh Cap)",
+    "shortCycleCauseNonProvider": "Beyond provider control / move-in·out (200×D pro-rata · §36-2-2 B/C)",
+    "shortCycleCauseProvider": "Provider-caused short cycle (full 6,000 kWh cap · §36-2-2 A)",
+    "shortCycleCauseStandard": "Standard / extended cycle (≥ 30d · 200×D)",
     "presetLabel": "Quick Saudi Household Presets",
     "presetAptWinter": "Apt Winter · 1,800",
     "presetFamilySpring": "Family · 4,200",
@@ -1355,9 +1397,12 @@ const messages = {
     "presetVillaPeak": "Villa Peak · 9,500",
     "consumptionKwhLabel": "Electricity Usage (kWh)",
     "billingDaysLabel": "Billing Cycle Days (25–35)",
-    "proRataHintFmt2027": "Pro-rata Tier 1 cap: 200 kWh × {days}d = {cap} kWh · Fixed Tariff = {monthly} × {days}/30",
-    "proRataHintFmt2026": "Pro-rata Tier 1 cap: 200 kWh × {days}d = {cap} kWh · 2026 Meter fee = {monthly} × {days}/30",
-    "shortCycleSeraNote": "SERA §36-2-2 note: Provider-caused billing cycles < 30 days retain the full 6,000 kWh Tier 1 cap.",
+    "proRataHintFmt2027": "Tier 1 cap (≥30d): 200 kWh × {days}d = {cap} kWh · Fixed Tariff (§36-2-4) = {monthly} × {days}/30",
+    "proRataHintFmt2026": "Tier 1 cap (≥30d): 200 kWh × {days}d = {cap} kWh · 2026 Meter fee (pro-rata est.) = {monthly} × {days}/30",
+    "proRataHintNonProviderFmt2027": "Short cycle beyond provider control (§36-2-2 B/C): Tier 1 cap = 200 × {days}d = {cap} kWh · Fixed Tariff (§36-2-4) = {monthly} × {days}/30",
+    "proRataHintNonProviderFmt2026": "Short cycle beyond provider control (§36-2-2 B/C): Tier 1 cap = 200 × {days}d = {cap} kWh · 2026 Meter fee (pro-rata est.) = {monthly} × {days}/30",
+    "proRataHintProviderFmt2027": "Provider-caused short cycle (§36-2-2 A): Full Tier 1 protection ({cap} kWh, no reduction) · Fixed Tariff (§36-2-4) = {monthly} × {days}/30",
+    "proRataHintProviderFmt2026": "Provider-caused short cycle (§36-2-2 A): Full Tier 1 protection ({cap} kWh, no reduction) · 2026 Meter fee (pro-rata est.) = {monthly} × {days}/30",
     "breakerLabel": "Main Circuit Breaker (Ampere) — Monthly Fixed Tariff Excl. VAT",
     "breakerLabel2026": "Main Circuit Breaker (Ampere) — 2026 Monthly Meter Fee Excl. VAT",
     "breakerLt100Btn": "<100A · SAR 70",
@@ -1399,7 +1444,8 @@ const messages = {
     "csvColValue": "Value",
     "csvColUnit": "Unit",
     "csvTariffYear": "Tariff Year",
-    "csvTier1Cap": "Pro-Rata Tier 1 Cap",
+    "csvShortCycleCause": "Cycle Duration Rule",
+    "csvTier1Cap": "Applied Tier 1 Cap",
     "csvTier1ChargeFmt": "Tier 1 Energy Charge ({r1} halalas/kWh)",
     "csvTier2ChargeFmt": "Tier 2 Energy Charge ({r2} halalas/kWh)",
     "csvEnergyTotal": "Total Energy Consumption Charge",
@@ -1411,10 +1457,10 @@ const messages = {
     "csvDailyAvg": "Daily Average Cost",
     "csvAnnualProj": "Annualized Projection (360d)",
     "csvAcImpact": "+1,000 kWh Summer AC Impact (Incl. VAT)",
-    "rulesHeading": "Official 2027 & 2026 SEC / SERA Residential Tariff & Pro-Rata Rule",
-    "rulesBody": "Effective January 1, 2027 (SERA Board Decision No. 5/71/2026 in Umm Al-Qura Gazette), residential electricity bills consist of two components per 30-day cycle: (1) Progressive consumption slabs — Tier 1 (1–6,000 kWh) at 21 halalas/kWh (SAR 0.21) and Tier 2 (>6,000 kWh) at 33 halalas/kWh (SAR 0.33, marginal only); (2) Fixed Monthly Tariff replacing legacy meter fees by breaker capacity: SAR 70 (<100A), SAR 80 (100–199A), SAR 90 (200–299A), and SAR 100 (≥300A), prorated D/30 for non-30-day cycles, plus 15% ZATCA VAT. For cross-year bills spanning Dec 2026 and Jan 2027, SEC splits consumption by date (2026: 18/30 halalas + SAR 10–30 meter fee under SERA Guide Appendix 5 Table 3 through Dec 31, 2026; 2027 rates from Jan 1, 2027). Under SERA §36-2-2, provider-caused short cycles (<30d) retain the full 6,000 kWh Tier 1 cap.",
-    "scopeHeading": "Scope & Exclusions",
-    "scopeBody": "Covers 2027 (active) and 2026 (historical) Saudi residential accounts under SEC (se.com.sa), SERA (sera.gov.sa), Umm Al-Qura (uqn.gov.sa), and ZATCA 15% VAT (zatca.gov.sa). Excludes commercial, private educational/medical, governmental, industrial, agricultural, and charitable tariffs, and Citizen Account / Social Security direct support credits.",
+    "rulesHeading": "Official 2027 & 2026 SEC / SERA Residential Tariff & Short-Cycle Rules",
+    "rulesBody": "Effective January 1, 2027 (SERA Board Decision No. 5/71/2026 in Umm Al-Qura 4002696 & 4002698), single-year residential bills (25–35 days) consist of two VAT-exclusive components plus 15% ZATCA VAT: (1) Progressive slabs — Tier 1 (1–6,000 kWh/30d) at 21 halalas/kWh and Tier 2 (>6,000 kWh/30d) at 33 halalas/kWh (marginal only); (2) Fixed Monthly Tariff by breaker capacity — SAR 70 (<100A), SAR 80 (100–199A), SAR 90 (200–299A), and SAR 100 (≥300A), prorated D/30 under §36-2-4 when D ≠ 30. For short cycles < 30 days (SERA §36-2-2 A–C): provider-caused short cycles retain the full 6,000 kWh Tier 1 cap, while beyond-provider-control cycles (e.g., move-in/out) prorate Tier 1 to 200 × D kWh. For full single-year 2026 bills: 18/30 halalas + legacy meter fee (Appendix 5 Table 3: SAR 10–30, where 400A = SAR 25 and >400A = SAR 30).",
+    "scopeHeading": "Scope & Exclusions (Cross-Year Transition Bills Out of Scope)",
+    "scopeBody": "Scoped strictly to single-year full residential billing cycles (25–35 days wholly within 2027 or wholly within 2026) for one Saudi residential meter (≥20A). Cross-year transition bills spanning Dec 31, 2026 and Jan 1, 2027 are OUT OF SCOPE and cannot be split by toggling years in this tool (per SEC FAQ CT2/FAQs, SEC splits by consumption date and transition bills may list both legacy meter fees and the new fixed tariff). Dates outside 2026–2027 return not applicable. Also excludes commercial, private educational/medical, governmental, industrial, agricultural, and charitable tariffs, and Citizen Account / Social Security direct support credits.",
     "disclaimerHeading": "Legal Disclaimer & Local Privacy",
     "disclaimerBody": "All calculations run 100% locally in your browser using exact BigInt integer halalas with zero external data transmission. Sharing defaults to the public app link only unless you explicitly opt in to include your usage.",
     "checkUpdate": "Check for updates and install",
@@ -7390,20 +7436,21 @@ function mountCalculatorWorkbench(config) {
     "effectiveTo": "2027-12-31",
     "reviewDue": "2028-01-01",
     "authority": "Saudi Electricity Company (SEC / Saudi Energy) · Saudi Electricity Regulatory Authority (SERA) · ZATCA",
-    "officialUrl": "https://www.se.com.sa/en/Ourservices/ColumnC/Bills-and-Consumption/ConsumptionTariffs/CT1",
+    "officialUrl": "https://www.uqn.gov.sa/decisions-and-regulations/rules-and-regulations/4002698",
     "checkedAt": "2027-01-01",
     "timeZone": "Asia/Riyadh",
     "sources": [
-      "Official Gazette (Umm Al-Qura) — SERA Board Decision No. 5/71/2026 (https://www.uqn.gov.sa/decisions-and-regulations/rules-and-regulations/4002698, published 25 Dec 2026, effective 1 Jan 2027): Amendments to the Electricity Service Guide introducing the monthly Fixed Tariff (replacing legacy meter reading/maintenance fees) prorated by billing days and updated 2027 residential consumption tariff.",
-      "Saudi Electricity Company (SEC / Saudi Energy) Official Residential Tariff (https://www.se.com.sa/en/Ourservices/ColumnC/Bills-and-Consumption/ConsumptionTariffs/CT1 & https://www.se.com.sa/ar-SA/News/CorporateNews/CorporateNews55/, effective 2027-01-01): 2-tier progressive residential tariff for a 30-day cycle — Tier 1 (1–6,000 kWh/30d, 200 kWh/day): 21 Halalas/kWh (SAR 0.21/kWh); Tier 2 (>6,000 kWh/30d): 33 Halalas/kWh (SAR 0.33/kWh); Fixed Monthly Tariff by main breaker capacity before 15% VAT: 20–<100A: SAR 70/mo; 100–<200A: SAR 80/mo; 200–<300A: SAR 90/mo; ≥300A (300–<400A, 400A, >400A): SAR 100/mo.",
-      "Saudi Electricity Regulatory Authority (SERA) Electricity Service Guide (https://www.sera.gov.sa/-/media/4a51a8ff4b5a45609033cfb7fea9d644.ashx, §36-2-2 pro-rata billing cycle formula & provider-caused short-cycle <30d full 6,000 kWh Tier 1 protection; historical 2026 Appendix 2 Table 1 energy 18/30 halalas & Appendix 5 Table 3 legacy meter fee SAR 10/15/21/22/25/30 retained in sa-sec-res-2026).",
-      "Zakat, Tax and Customs Authority (ZATCA, https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx): 15% standard Value Added Tax (VAT) applied to the combined pre-VAT subtotal of residential electricity consumption charges and fixed/meter tariff."
+      "Official Gazette (Umm Al-Qura) — SERA Board Decision No. 5/71/2026, item 2 (https://www.uqn.gov.sa/decisions-and-regulations/authorities/4002696, published 25 Dec 2026, effective 1 Jan 2027).",
+      "Official Gazette (Umm Al-Qura) — Amended Electricity Service Guide (https://www.uqn.gov.sa/decisions-and-regulations/rules-and-regulations/4002698, items 18–20 & 38–40): Annex 1 Tables 1–2 residential 21/33 halalas/kWh & Fixed Monthly Tariff SAR 70/80/90/100 (lower-bound inclusive at 20/100/200/300 A); item 19 amending §36-2-2 B; §36-2-4 non-30-day Fixed Tariff D/30 proration; item 40 deleting Annex 4 Table 3 of the amended draft.",
+      "Saudi Electricity Company (SEC) — Official Arabic Consumption Tariff FAQ (https://www.se.com.sa/ar-SA/Ourservices/ColumnC/Bills-and-Consumption/ConsumptionTariffs/CT2/FAQs): cross-year split by consumption date (not invoice date), transition bills listing both legacy meter fee and new fixed tariff, non-30-day billing, and VAT-exclusive posted rates.",
+      "SERA Electricity Service Guide (pre-2027 edition, https://www.sera.gov.sa/-/media/4a51a8ff4b5a45609033cfb7fea9d644.ashx#page=46): §36-2-2 A–C (p. 46: provider-caused <30d full 6,000 kWh Tier 1 protection vs. non-provider 200 * D proration), Appendix 2 Table 1 (2026 energy 18/30 halalas), and Appendix 5 Table 3 (p. 79: 2026 legacy meter fees SAR 10/15/21/22/25/30 where 400A = SAR 25 and >400A = SAR 30).",
+      "Zakat, Tax and Customs Authority (ZATCA, https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx): 15% standard Value Added Tax (VAT) applied to the combined pre-VAT subtotal."
     ],
     "exclusions": [
-      "Models 2027 (active from 2027-01-01) and 2026 (historical) SEC Residential Consumption Tariffs for standard and customer-initiated billing cycles (2 progressive tiers with 30-day pro-rata scaling 200 * D kWh, breaker-based Fixed Monthly Tariff / legacy meter fee prorated D/30, and 15% ZATCA VAT). Under SERA Electricity Service Guide §36-2-2, a billing cycle shorter than 30 days caused by the service provider retains the full 6,000 kWh Tier 1 slab rather than pro-rating down (a dynamic UI warning is shown whenever billingDays < 30). For cross-year bills spanning 2026-12-31 and 2027-01-01, SEC splits consumption by date (no retroactive repricing). Excludes Commercial, Private Educational/Medical, Governmental, Industrial, Agricultural, and Charitable tariffs, Citizen Account / Social Security direct support credits, breakers <20A, and connection/reconnection fees."
+      "Scoped strictly to single-year full residential billing cycles (25–35 days wholly within 2027-01-01..2027-12-31 OR wholly within 2026-01-01..2026-12-31) for one Saudi residential meter (>=20A). Cross-year transition bills spanning 2026-12-31 and 2027-01-01 are OUT OF SCOPE (per SEC CT2/FAQs, SEC splits by consumption date and transition bills may list both legacy meter fees and the new fixed tariff; toggling years in this 25–35d tool cannot verify split transition bills). Dates outside 2026-01-01..2027-12-31 (including <2026-01-01 and >=2028-01-01) return notApplicable per R274. Also excludes Commercial, Private Educational/Medical, Governmental, Industrial, Agricultural, and Charitable tariffs, Citizen Account / Social Security direct support credits, breakers <20A, and connection/reconnection fees."
     ],
     "assumptions": [
-      "All monetary values are computed in exact integer Saudi Halalas (1 SAR = 100 Halalas, BigInt) with HALF_UP rounding. Tier 1 pro-rata threshold is exact integer 200 * billingDays kWh (6,000 * D / 30) for standard/customer-initiated cycles. Monthly Fixed Tariff (2027) / legacy meter fee (2026) is prorated by D / 30 with HALF_UP rounding, and 15% ZATCA VAT is rounded HALF_UP on the combined pre-VAT subtotal. The +1,000 kWh Summer AC impact is computed as the exact counterfactual difference between two full VAT-inclusive bills (totalBill(kwh + 1000) - totalBill(kwh))."
+      "All monetary values are computed in exact integer Saudi Halalas (1 SAR = 100 Halalas, BigInt) with HALF_UP rounding. Tier 1 cap branches explicitly when billingDays < 30 via shortCycleCause: 'provider' retains full 6,000 kWh (SERA §36-2-2 A) while 'nonProvider' prorates to 200 * D kWh (§36-2-2 B/C); for 30–35 days Tier 1 cap is 200 * D kWh. 2027 Fixed Monthly Tariff prorates by D / 30 with HALF_UP rounding per §36-2-4 (Umm Al-Qura 4002698); 2026 historical meter fee uses D / 30 proportional estimation. 15% ZATCA VAT is rounded HALF_UP on the combined pre-VAT subtotal. The +1,000 kWh Summer AC impact is the exact counterfactual difference totalBill(kwh + 1000) - totalBill(kwh)."
     ]
   },
   "ruleSets": [
@@ -7463,6 +7510,17 @@ function mountCalculatorWorkbench(config) {
       "default": "a100",
       "privacy": "public",
       "required": true
+    },
+    {
+      "id": "shortCycleCause",
+      "type": "enum",
+      "options": [
+        "nonProvider",
+        "provider"
+      ],
+      "default": "nonProvider",
+      "privacy": "public",
+      "required": true
     }
   ],
   "presets": [
@@ -7509,6 +7567,7 @@ function mountCalculatorWorkbench(config) {
       "minDays": "25",
       "maxDays": "35",
       "standardDays": "30",
+      "fullTier1CapKwh": "6000",
       "tier1DailyKwh": "200",
       "tier1RateHalalas": "18",
       "tier2RateHalalas": "30",
@@ -7542,6 +7601,7 @@ function mountCalculatorWorkbench(config) {
       "minDays": "25",
       "maxDays": "35",
       "standardDays": "30",
+      "fullTier1CapKwh": "6000",
       "tier1DailyKwh": "200",
       "tier1RateHalalas": "21",
       "tier2RateHalalas": "33",
@@ -7595,11 +7655,46 @@ function mountCalculatorWorkbench(config) {
       "errorField": "billingDays"
     },
     {
-      "id": "tier1CapKwh",
+      "id": "isShortCycle",
+      "op": "logic.lt",
+      "args": [
+        "$n.checkedDays",
+        "$p.standardDays"
+      ]
+    },
+    {
+      "id": "isProviderShortCause",
+      "op": "logic.eq",
+      "args": [
+        "$in.shortCycleCause",
+        {
+          "literal": "provider"
+        }
+      ]
+    },
+    {
+      "id": "applyProviderFullCap",
+      "op": "logic.and",
+      "args": [
+        "$n.isShortCycle",
+        "$n.isProviderShortCause"
+      ]
+    },
+    {
+      "id": "proRataTier1CapKwh",
       "op": "math.mul",
       "args": [
         "$n.checkedDays",
         "$p.tier1DailyKwh"
+      ]
+    },
+    {
+      "id": "tier1CapKwh",
+      "op": "logic.if",
+      "args": [
+        "$n.applyProviderFullCap",
+        "$p.fullTier1CapKwh",
+        "$n.proRataTier1CapKwh"
       ]
     },
     {
@@ -7970,6 +8065,11 @@ function mountCalculatorWorkbench(config) {
       "type": "integer"
     },
     {
+      "id": "providerCapProtected",
+      "ref": "$n.applyProviderFullCap",
+      "type": "boolean"
+    },
+    {
       "id": "tier1Kwh",
       "ref": "$n.tier1Kwh",
       "type": "integer"
@@ -8131,7 +8231,8 @@ function mountCalculatorWorkbench(config) {
       "SA-SEC-2027-05-VILLA-PEAK-9500KWH-30D-UNIFIED-300A",
       "SA-SEC-2027-06-PRORATA-SHORT-28D-5800KWH-LT100A",
       "SA-SEC-2027-07-PRORATA-LONG-33D-6400KWH-100A",
-      "SA-SEC-2027-08-ZERO-KWH-VACANT-30D-100A"
+      "SA-SEC-2027-08-ZERO-KWH-VACANT-30D-100A",
+      "SA-SEC-2027-09-SHORT-28D-5800KWH-PROVIDER-CAP"
     ]
   },
   "acceptance": {
@@ -8209,6 +8310,7 @@ function isLawReviewDue(now = new Date()) {
 
 const BREAKER_TIERS = Object.freeze(['lt100', 'a100', 'a200', 'a300', 'a400', 'gt400']);
 const TARIFF_YEARS = Object.freeze(['2027', '2026']);
+const SHORT_CYCLE_CAUSES = Object.freeze(['nonProvider', 'provider']);
 const MAX_KWH = Number(SA_PARAMS.maxKwh);
 const MIN_DAYS = Number(SA_PARAMS.minDays);
 const MAX_DAYS = Number(SA_PARAMS.maxDays);
@@ -8217,7 +8319,8 @@ const DEFAULT_STATE = Object.freeze({
   consumptionKwh: 4200,
   billingDays: 30,
   breakerCapacity: 'a100',
-  tariffYear: '2027'
+  tariffYear: '2027',
+  shortCycleCause: 'nonProvider'
 });
 
 const PRESET_SCENARIOS = Object.freeze({
@@ -8324,11 +8427,13 @@ function normalizeStateRuntime(raw) {
   const daysP = parseStrictQuantityInt(src.billingDays, { min: MIN_DAYS, max: MAX_DAYS });
   const breaker = BREAKER_TIERS.includes(src.breakerCapacity) ? src.breakerCapacity : DEFAULT_STATE.breakerCapacity;
   const tariffYear = TARIFF_YEARS.includes(String(src.tariffYear || '')) ? String(src.tariffYear) : DEFAULT_STATE.tariffYear;
+  const shortCycleCause = SHORT_CYCLE_CAUSES.includes(src.shortCycleCause) ? src.shortCycleCause : DEFAULT_STATE.shortCycleCause;
   return {
     consumptionKwh: kwhP.ok ? kwhP.value : DEFAULT_STATE.consumptionKwh,
     billingDays: daysP.ok ? daysP.value : DEFAULT_STATE.billingDays,
     breakerCapacity: breaker,
-    tariffYear
+    tariffYear,
+    shortCycleCause
   };
 }
 
@@ -8354,13 +8459,16 @@ function encodeScenarioHash(state) {
   if (s.tariffYear && s.tariffYear !== DEFAULT_STATE.tariffYear) {
     params.set('yr', s.tariffYear);
   }
+  if (s.shortCycleCause && s.shortCycleCause !== DEFAULT_STATE.shortCycleCause) {
+    params.set('sc', s.shortCycleCause);
+  }
   return `#${params.toString()}`;
 }
 
 function parseScenarioHash(hashStr) {
   if (typeof hashStr !== 'string' || !hashStr.startsWith('#') || hashStr.length <= 1) return null;
   const params = new URLSearchParams(hashStr.slice(1));
-  if (!params.has('kwh') && !params.has('days') && !params.has('amp') && !params.has('yr')) return null;
+  if (!params.has('kwh') && !params.has('days') && !params.has('amp') && !params.has('yr') && !params.has('sc')) return null;
   const patch = {};
   if (params.has('kwh')) {
     const p = parseStrictQuantityInt(params.get('kwh'), { min: 0, max: MAX_KWH });
@@ -8375,6 +8483,9 @@ function parseScenarioHash(hashStr) {
   }
   if (params.has('yr') && TARIFF_YEARS.includes(params.get('yr'))) {
     patch.tariffYear = params.get('yr');
+  }
+  if (params.has('sc') && SHORT_CYCLE_CAUSES.includes(params.get('sc'))) {
+    patch.shortCycleCause = params.get('sc');
   }
   return Object.keys(patch).length > 0 ? patch : null;
 }
@@ -8401,19 +8512,18 @@ function resolveEvaluationDate(src, options) {
 function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
   const src = state && typeof state === 'object' ? state : {};
   const evalDate = resolveEvaluationDate(src, options);
-  // Pre-window dates (< 2026-01-01) are NOT silently clamped; kitEngine returns notApplicable.
-  // Post-window dates (>= 2028-01-01) fall back to latest enacted ruleset with reviewDue warning.
-  const isPostWindow = evalDate >= LATEST_RULESET.toExclusive;
-  const effectiveEvalDate = isPostWindow ? LAW_META.effectiveTo : evalDate;
+  // R274 strict window enforcement: dates outside 2026-01-01..2027-12-31 (both < 2026-01-01
+  // and >= 2028-01-01) are NOT silently carried over; kitEngine returns notApplicable.
   const dateCtx = {
     evaluationDate: evalDate,
-    staleRuleFallback: isPostWindow,
+    staleRuleFallback: false,
     reviewDue: evalDate >= LAW_META.reviewDue
   };
   const domMap = {
     consumptionKwh: 'consumptionKwhInput',
     billingDays: 'billingDaysInput',
-    breakerCapacity: null
+    breakerCapacity: null,
+    shortCycleCause: null
   };
 
   // Strict validation: never silently replace explicitly provided invalid fields with defaults (P1-02).
@@ -8452,6 +8562,23 @@ function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
     };
   }
 
+  const rawShortCause = (Object.hasOwn(src, 'shortCycleCause') && src.shortCycleCause !== undefined)
+    ? src.shortCycleCause
+    : DEFAULT_STATE.shortCycleCause;
+
+  if (typeof rawShortCause !== 'string' || !SHORT_CYCLE_CAUSES.includes(rawShortCause)) {
+    return {
+      ok: false,
+      actionsAllowed: false,
+      status: 'invalid',
+      errorField: 'shortCycleCause',
+      errorDomId: null,
+      errorKind: 'enum',
+      reason: 'invalid-enum',
+      dateCtx
+    };
+  }
+
   if (Object.hasOwn(src, 'tariffYear') && src.tariffYear !== undefined && !TARIFF_YEARS.includes(String(src.tariffYear))) {
     return {
       ok: false,
@@ -8469,9 +8596,10 @@ function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
     {
       consumptionKwh: rawKwh,
       billingDays: rawDays,
-      breakerCapacity: rawBreaker
+      breakerCapacity: rawBreaker,
+      shortCycleCause: rawShortCause
     },
-    { evaluationDate: effectiveEvalDate }
+    { evaluationDate: evalDate }
   );
 
   if (!res.actionsAllowed) {
@@ -8495,7 +8623,8 @@ function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
     consumptionKwh: Number(rawKwh.trim()),
     billingDays: Number(rawDays.trim()),
     breakerCapacity: rawBreaker,
-    tariffYear: resolvedYear
+    tariffYear: resolvedYear,
+    shortCycleCause: rawShortCause
   };
   const out = res.snapshot.outputs;
   return {
@@ -8505,6 +8634,8 @@ function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
     snapshot: res.snapshot,
     dateCtx,
     tariffYear: resolvedYear,
+    shortCycleCause: rawShortCause,
+    providerCapProtected: Boolean(out.providerCapProtected),
     tier1RateHalalas: Number(activeParams.tier1RateHalalas),
     tier2RateHalalas: Number(activeParams.tier2RateHalalas),
     tier1CapKwh: toNumber(out.tier1CapKwh),
@@ -8541,6 +8672,7 @@ return Object.freeze({
   isLawReviewDue,
   BREAKER_TIERS,
   TARIFF_YEARS,
+  SHORT_CYCLE_CAUSES,
   MAX_KWH,
   MIN_DAYS,
   MAX_DAYS,
@@ -8586,6 +8718,7 @@ const {
   isLawReviewDue,
   BREAKER_TIERS,
   TARIFF_YEARS,
+  SHORT_CYCLE_CAUSES,
   MAX_KWH,
   MIN_DAYS,
   MAX_DAYS,
@@ -8661,6 +8794,11 @@ if (typeof document !== 'undefined') {
       type: 'enum',
       options: [...TARIFF_YEARS],
       default: DEFAULT_STATE.tariffYear
+    },
+    shortCycleCause: {
+      type: 'enum',
+      options: [...SHORT_CYCLE_CAUSES],
+      default: DEFAULT_STATE.shortCycleCause
     }
   }, {
     normalizeState: normalizeStateRuntime
@@ -8719,6 +8857,11 @@ if (typeof document !== 'undefined') {
         selector: '[data-tariff-year]',
         datasetKey: 'tariffYear',
         field: 'tariffYear'
+      },
+      {
+        selector: '[data-short-cycle-cause]',
+        datasetKey: 'shortCycleCause',
+        field: 'shortCycleCause'
       }
     ],
     toggles: [],
@@ -8771,8 +8914,10 @@ if (typeof document !== 'undefined') {
 
       const pill = el('statusPill');
       const banner = el('insightBanner');
+      const shortCycleBox = el('shortCycleCauseBox');
 
       if (!res.ok || (hasDraftError && activeDraftKeys.length > 0)) {
+        if (shortCycleBox) shortCycleBox.hidden = !(Number(state.billingDays) < 30);
         const badInput = res.errorDomId ? el(res.errorDomId) : null;
         const minAttr = badInput?.dataset.min || '0';
         const maxAttr = badInput?.dataset.max || '';
@@ -8899,13 +9044,21 @@ if (typeof document !== 'undefined') {
         : t.kpiEffRateFmt.replaceAll('{rate}', isolateLtr(fmtHalalasRateFromTenths(res.effectiveRateTenthsHalala), lang));
       el('effRateSub').textContent = is2026 ? t.kpiEffRateSubFmt2026 : t.kpiEffRateSubFmt;
 
-      const baseProRata = (is2026 ? t.proRataHintFmt2026 : t.proRataHintFmt2027)
+      if (shortCycleBox) {
+        shortCycleBox.hidden = !(res.state.billingDays < 30);
+      }
+      let proRataTemplate;
+      if (res.state.billingDays < 30 && res.providerCapProtected) {
+        proRataTemplate = is2026 ? t.proRataHintProviderFmt2026 : t.proRataHintProviderFmt2027;
+      } else if (res.state.billingDays < 30) {
+        proRataTemplate = is2026 ? t.proRataHintNonProviderFmt2026 : t.proRataHintNonProviderFmt2027;
+      } else {
+        proRataTemplate = is2026 ? t.proRataHintFmt2026 : t.proRataHintFmt2027;
+      }
+      el('proRataHintOut').textContent = proRataTemplate
         .replaceAll('{days}', daysStr)
         .replaceAll('{cap}', capStr)
         .replaceAll('{monthly}', monthlyMeterStr);
-      el('proRataHintOut').textContent = res.state.billingDays < 30
-        ? `${baseProRata} · ${t.shortCycleSeraNote}`
-        : baseProRata;
 
       if (res.state.consumptionKwh === 0) {
         banner.dataset.tone = 'ok';
@@ -8984,11 +9137,15 @@ if (typeof document !== 'undefined') {
     },
     buildCsvRows({ evalResult: res, state, t }) {
       const is2026 = res.tariffYear === '2026';
+      const shortCauseText = state.billingDays < 30
+        ? (res.providerCapProtected ? t.shortCycleCauseProvider : t.shortCycleCauseNonProvider)
+        : t.shortCycleCauseStandard;
       return [
         [{ kind: 'text', value: t.csvColItem }, { kind: 'text', value: t.csvColValue }, { kind: 'text', value: t.csvColUnit }],
         [{ kind: 'text', value: t.csvTariffYear }, { kind: 'text', value: res.tariffYear }, { kind: 'text', value: 'SEC' }],
         [{ kind: 'text', value: t.consumptionKwhLabel }, { kind: 'validated-number', minor: BigInt(state.consumptionKwh), digits: 0 }, { kind: 'text', value: 'kWh' }],
         [{ kind: 'text', value: t.billingDaysLabel }, { kind: 'validated-number', minor: BigInt(state.billingDays), digits: 0 }, { kind: 'text', value: 'days' }],
+        [{ kind: 'text', value: t.csvShortCycleCause }, { kind: 'text', value: shortCauseText }, { kind: 'text', value: 'SERA §36-2-2' }],
         [{ kind: 'text', value: t.csvTier1Cap }, { kind: 'validated-number', minor: BigInt(res.tier1CapKwh), digits: 0 }, { kind: 'text', value: 'kWh' }],
         [{ kind: 'text', value: t.csvTier1ChargeFmt.replaceAll('{r1}', String(res.tier1RateHalalas)) }, { kind: 'validated-number', minor: BigInt(res.tier1ChargeHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
         [{ kind: 'text', value: t.csvTier2ChargeFmt.replaceAll('{r2}', String(res.tier2RateHalalas)) }, { kind: 'validated-number', minor: BigInt(res.tier2ChargeHalalas), digits: 2 }, { kind: 'text', value: 'SAR' }],
@@ -9024,7 +9181,7 @@ if (typeof document !== 'undefined') {
       if (!preset) return;
       const curState = workbench.getState ? workbench.getState() : DEFAULT_STATE;
       workbench.applyExternalState(
-        { ...preset, tariffYear: curState.tariffYear || DEFAULT_STATE.tariffYear },
+        { ...preset, tariffYear: curState.tariffYear || DEFAULT_STATE.tariffYear, shortCycleCause: DEFAULT_STATE.shortCycleCause },
         { persist: true, pushToHistory: true, historyLabel: `preset-${key}` }
       );
     };

@@ -55,6 +55,7 @@ function isLawReviewDue(now = new Date()) {
 
 const BREAKER_TIERS = Object.freeze(['lt100', 'a100', 'a200', 'a300', 'a400', 'gt400']);
 const TARIFF_YEARS = Object.freeze(['2027', '2026']);
+const SHORT_CYCLE_CAUSES = Object.freeze(['nonProvider', 'provider']);
 const MAX_KWH = Number(SA_PARAMS.maxKwh);
 const MIN_DAYS = Number(SA_PARAMS.minDays);
 const MAX_DAYS = Number(SA_PARAMS.maxDays);
@@ -63,7 +64,8 @@ const DEFAULT_STATE = Object.freeze({
   consumptionKwh: 4200,
   billingDays: 30,
   breakerCapacity: 'a100',
-  tariffYear: '2027'
+  tariffYear: '2027',
+  shortCycleCause: 'nonProvider'
 });
 
 const PRESET_SCENARIOS = Object.freeze({
@@ -170,11 +172,13 @@ function normalizeStateRuntime(raw) {
   const daysP = parseStrictQuantityInt(src.billingDays, { min: MIN_DAYS, max: MAX_DAYS });
   const breaker = BREAKER_TIERS.includes(src.breakerCapacity) ? src.breakerCapacity : DEFAULT_STATE.breakerCapacity;
   const tariffYear = TARIFF_YEARS.includes(String(src.tariffYear || '')) ? String(src.tariffYear) : DEFAULT_STATE.tariffYear;
+  const shortCycleCause = SHORT_CYCLE_CAUSES.includes(src.shortCycleCause) ? src.shortCycleCause : DEFAULT_STATE.shortCycleCause;
   return {
     consumptionKwh: kwhP.ok ? kwhP.value : DEFAULT_STATE.consumptionKwh,
     billingDays: daysP.ok ? daysP.value : DEFAULT_STATE.billingDays,
     breakerCapacity: breaker,
-    tariffYear
+    tariffYear,
+    shortCycleCause
   };
 }
 
@@ -200,13 +204,16 @@ function encodeScenarioHash(state) {
   if (s.tariffYear && s.tariffYear !== DEFAULT_STATE.tariffYear) {
     params.set('yr', s.tariffYear);
   }
+  if (s.shortCycleCause && s.shortCycleCause !== DEFAULT_STATE.shortCycleCause) {
+    params.set('sc', s.shortCycleCause);
+  }
   return `#${params.toString()}`;
 }
 
 function parseScenarioHash(hashStr) {
   if (typeof hashStr !== 'string' || !hashStr.startsWith('#') || hashStr.length <= 1) return null;
   const params = new URLSearchParams(hashStr.slice(1));
-  if (!params.has('kwh') && !params.has('days') && !params.has('amp') && !params.has('yr')) return null;
+  if (!params.has('kwh') && !params.has('days') && !params.has('amp') && !params.has('yr') && !params.has('sc')) return null;
   const patch = {};
   if (params.has('kwh')) {
     const p = parseStrictQuantityInt(params.get('kwh'), { min: 0, max: MAX_KWH });
@@ -221,6 +228,9 @@ function parseScenarioHash(hashStr) {
   }
   if (params.has('yr') && TARIFF_YEARS.includes(params.get('yr'))) {
     patch.tariffYear = params.get('yr');
+  }
+  if (params.has('sc') && SHORT_CYCLE_CAUSES.includes(params.get('sc'))) {
+    patch.shortCycleCause = params.get('sc');
   }
   return Object.keys(patch).length > 0 ? patch : null;
 }
@@ -247,19 +257,18 @@ function resolveEvaluationDate(src, options) {
 function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
   const src = state && typeof state === 'object' ? state : {};
   const evalDate = resolveEvaluationDate(src, options);
-  // Pre-window dates (< 2026-01-01) are NOT silently clamped; kitEngine returns notApplicable.
-  // Post-window dates (>= 2028-01-01) fall back to latest enacted ruleset with reviewDue warning.
-  const isPostWindow = evalDate >= LATEST_RULESET.toExclusive;
-  const effectiveEvalDate = isPostWindow ? LAW_META.effectiveTo : evalDate;
+  // R274 strict window enforcement: dates outside 2026-01-01..2027-12-31 (both < 2026-01-01
+  // and >= 2028-01-01) are NOT silently carried over; kitEngine returns notApplicable.
   const dateCtx = {
     evaluationDate: evalDate,
-    staleRuleFallback: isPostWindow,
+    staleRuleFallback: false,
     reviewDue: evalDate >= LAW_META.reviewDue
   };
   const domMap = {
     consumptionKwh: 'consumptionKwhInput',
     billingDays: 'billingDaysInput',
-    breakerCapacity: null
+    breakerCapacity: null,
+    shortCycleCause: null
   };
 
   // Strict validation: never silently replace explicitly provided invalid fields with defaults (P1-02).
@@ -298,6 +307,23 @@ function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
     };
   }
 
+  const rawShortCause = (Object.hasOwn(src, 'shortCycleCause') && src.shortCycleCause !== undefined)
+    ? src.shortCycleCause
+    : DEFAULT_STATE.shortCycleCause;
+
+  if (typeof rawShortCause !== 'string' || !SHORT_CYCLE_CAUSES.includes(rawShortCause)) {
+    return {
+      ok: false,
+      actionsAllowed: false,
+      status: 'invalid',
+      errorField: 'shortCycleCause',
+      errorDomId: null,
+      errorKind: 'enum',
+      reason: 'invalid-enum',
+      dateCtx
+    };
+  }
+
   if (Object.hasOwn(src, 'tariffYear') && src.tariffYear !== undefined && !TARIFF_YEARS.includes(String(src.tariffYear))) {
     return {
       ok: false,
@@ -315,9 +341,10 @@ function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
     {
       consumptionKwh: rawKwh,
       billingDays: rawDays,
-      breakerCapacity: rawBreaker
+      breakerCapacity: rawBreaker,
+      shortCycleCause: rawShortCause
     },
-    { evaluationDate: effectiveEvalDate }
+    { evaluationDate: evalDate }
   );
 
   if (!res.actionsAllowed) {
@@ -341,7 +368,8 @@ function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
     consumptionKwh: Number(rawKwh.trim()),
     billingDays: Number(rawDays.trim()),
     breakerCapacity: rawBreaker,
-    tariffYear: resolvedYear
+    tariffYear: resolvedYear,
+    shortCycleCause: rawShortCause
   };
   const out = res.snapshot.outputs;
   return {
@@ -351,6 +379,8 @@ function evaluateRuntimeWithDrafts(state, drafts = {}, options = {}) {
     snapshot: res.snapshot,
     dateCtx,
     tariffYear: resolvedYear,
+    shortCycleCause: rawShortCause,
+    providerCapProtected: Boolean(out.providerCapProtected),
     tier1RateHalalas: Number(activeParams.tier1RateHalalas),
     tier2RateHalalas: Number(activeParams.tier2RateHalalas),
     tier1CapKwh: toNumber(out.tier1CapKwh),
@@ -387,6 +417,7 @@ return Object.freeze({
   isLawReviewDue,
   BREAKER_TIERS,
   TARIFF_YEARS,
+  SHORT_CYCLE_CAUSES,
   MAX_KWH,
   MIN_DAYS,
   MAX_DAYS,

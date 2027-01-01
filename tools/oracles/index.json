@@ -719,10 +719,12 @@
       "input": {
         "consumptionKwh": "5800",
         "billingDays": "28",
-        "breakerCapacity": "lt100"
+        "breakerCapacity": "lt100",
+        "shortCycleCause": "nonProvider"
       },
       "expected": {
         "tier1CapKwh": "5600",
+        "providerCapProtected": false,
         "tier1Kwh": "5600",
         "tier2Kwh": "200",
         "inTier2": true,
@@ -736,7 +738,7 @@
         "totalBillHalalas": "150343"
       },
       "derivation": [
-        "28-day cap = 5,600 kWh -> 5,600*21 + 200*33 = 124,200; Fixed = round_half_up(7000*28/30) = 6,533; sub = 130,733; VAT = round_half_up(19,609.95) = 19,610; Total = 150,343 halalas (SAR 1,503.43)"
+        "28-day non-provider short cycle (SERA §36-2-2 B/C): Tier 1 cap = 200 * 28 = 5,600 kWh -> 5,600*21 + 200*33 = 124,200; Fixed (§36-2-4) = round_half_up(7000*28/30) = 6,533; sub = 130,733; VAT = round_half_up(19,609.95) = 19,610; Total = 150,343 halalas (SAR 1,503.43)"
       ]
     },
     {
@@ -803,6 +805,44 @@
       },
       "derivation": [
         "0 kWh vacant property in 2027: energy = 0, 100A Fixed Tariff = 8,000, 15% VAT = 1,200, Total = 9,200 halalas (SAR 92.00)"
+      ]
+    },
+    {
+      "id": "SA-SEC-2027-09-SHORT-28D-5800KWH-PROVIDER-CAP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-sec-res-2027",
+      "evaluationDate": "2027-01-01",
+      "sourceRefs": [
+        "UmmAlQura-SERA-5-71-2026",
+        "SERA-Guide-36-2-2-A",
+        "ZATCA-VAT-15Pct"
+      ],
+      "input": {
+        "consumptionKwh": "5800",
+        "billingDays": "28",
+        "breakerCapacity": "lt100",
+        "shortCycleCause": "provider"
+      },
+      "expected": {
+        "tier1CapKwh": "6000",
+        "providerCapProtected": true,
+        "tier1Kwh": "5800",
+        "tier2Kwh": "0",
+        "headroomKwh": "200",
+        "inTier2": false,
+        "tier1ChargeHalalas": "121800",
+        "tier2ChargeHalalas": "0",
+        "energyChargeHalalas": "121800",
+        "monthlyMeterFeeHalalas": "7000",
+        "meterFeeHalalas": "6533",
+        "subtotalExclVatHalalas": "128333",
+        "vat15PctHalalas": "19250",
+        "totalBillHalalas": "147583"
+      },
+      "derivation": [
+        "28-day provider-caused short cycle (SERA §36-2-2 A): Tier 1 retains full 6,000 kWh cap -> 5,800*21 = 121,800 halalas (SAR 1,218.00 — SAR 24.00 excl. VAT lower than nonProvider)",
+        "Fixed Monthly Tariff (§36-2-4) prorates D/30 = round_half_up(7000*28/30) = 6,533 (SAR 65.33); Pre-VAT = 128,333; 15% VAT = round_half_up(19,249.95) = 19,250 (SAR 192.50); Total = 147,583 halalas (SAR 1,475.83 — SAR 27.60 incl. VAT lower than nonProvider)"
       ]
     }
   ],
